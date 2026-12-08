@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligent Crowd Monitoring System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --bg:#090b14;
+    --panel:rgba(25,28,48,.72);
+    --border:rgba(255,255,255,.10);
+    --purple:#a477ff;
+    --pink:#ed65bb;
+    --teal:#26d9c2;
+    --red:#ff526d;
+    --text:#f3f4fc;
+    --muted:#969bb4;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:Inter,sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+.background{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    overflow:hidden;
+    perspective:1000px;
+    background:
+    radial-gradient(ellipse at 15% 15%,rgba(125,75,220,.22),transparent 35%),
+    radial-gradient(ellipse at 85% 35%,rgba(30,190,190,.13),transparent 35%),
+    radial-gradient(ellipse at 60% 90%,rgba(230,70,160,.13),transparent 35%),
+    #090b14;
+}
+
+.background:before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+    background-size:45px 45px;
+}
+
+.orb{
+    position:absolute;
+    width:320px;
+    height:320px;
+    border-radius:50%;
+    filter:blur(95px);
+    opacity:.19;
+    transform-style:preserve-3d;
+    animation:float3D 14s ease-in-out infinite alternate;
+    pointer-events:none;
+}
+
+.orb.one{background:#874cff;top:8%;left:12%}
+.orb.two{background:#e64ba8;right:5%;bottom:8%;animation-delay:-5s}
+.orb.three{background:#19cdbd;top:55%;left:45%;animation-delay:-8s}
+
+@keyframes float3D{
+    0%{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg) scale(1)}
+    50%{transform:translate3d(50px,-35px,70px) rotateX(20deg) rotateY(25deg) scale(1.12)}
+    100%{transform:translate3d(-35px,35px,-30px) rotateX(-15deg) rotateY(-20deg) scale(.95)}
+}
+
+/* Holographic 3D rings */
+
+.holo-ring{
+    position:absolute;
+    width:340px;
+    height:340px;
+    right:5%;
+    top:12%;
+    border:1px solid rgba(164,119,255,.18);
+    border-radius:50%;
+    box-shadow:0 0 35px rgba(164,119,255,.08),
+               inset 0 0 35px rgba(237,101,187,.07);
+    transform:rotateX(65deg);
+    animation:ringRotate 25s linear infinite;
+    pointer-events:none;
+}
+
+.holo-ring:before,
+.holo-ring:after{
+    content:"";
+    position:absolute;
+    inset:22px;
+    border:1px solid rgba(237,101,187,.15);
+    border-radius:50%;
+}
+
+.holo-ring:after{
+    inset:48px;
+    border-color:rgba(38,217,194,.16);
+}
+
+@keyframes ringRotate{
+    from{transform:rotateX(65deg) rotateZ(0deg)}
+    to{transform:rotateX(65deg) rotateZ(360deg)}
+}
+
+.glass{
+    background:var(--panel);
+    border:1px solid var(--border);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+    box-shadow:0 12px 40px rgba(0,0,0,.2);
+}
+
+.app{
+    display:flex;
+    min-height:100vh;
+    padding:18px;
+    gap:20px;
+    position:relative;
+}
+
+.sidebar{
+    width:245px;
+    flex-shrink:0;
+    height:calc(100vh - 36px);
+    min-height:570px;
+    border-radius:24px;
+    padding:25px 17px;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:18px;
+    overflow-y:auto;
+}
+
+.brand{
+    text-align:center;
+    padding:10px 5px 28px;
+    border-bottom:1px solid var(--border);
+}
+
+.brand-icon{
+    width:65px;
+    height:65px;
+    margin:0 auto 14px;
+    display:grid;
+    place-items:center;
+    font-size:31px;
+    color:var(--pink);
+    border-radius:20px;
+    background:linear-gradient(135deg,rgba(164,119,255,.22),rgba(237,101,187,.13));
+    border:1px solid rgba(164,119,255,.3);
+    box-shadow:0 0 25px rgba(164,119,255,.12);
+    animation:brandFloat 4s ease-in-out infinite;
+}
+
+@keyframes brandFloat{
+    0%,100%{transform:translateY(0) rotateY(0deg)}
+    50%{transform:translateY(-5px) rotateY(12deg)}
+}
+
+.brand h2{font-size:16px;line-height:1.5}
+.brand p{color:var(--muted);font-size:10px;margin-top:8px}
+
+.nav-label{
+    font-size:10px;
+    letter-spacing:2px;
+    color:#727891;
+    margin:28px 10px 13px;
+}
+
+.nav-item{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    text-decoration:none;
+    color:#aeb3c9;
+    padding:14px 13px;
+    border-radius:13px;
+    margin-bottom:7px;
+    font-size:13px;
+    transition:.25s;
+    border:1px solid transparent;
+    cursor:pointer;
+    background:transparent;
+    width:100%;
+    font-family:inherit;
+    text-align:left;
+}
+
+.nav-icon{width:22px;font-size:18px;text-align:center}
+
+.nav-item:hover{
+    background:rgba(164,119,255,.12);
+    color:white;
+    transform:translateX(3px);
+}
+
+.nav-item.active{
+    color:white;
+    background:linear-gradient(100deg,rgba(164,119,255,.25),rgba(237,101,187,.13));
+    border-color:rgba(164,119,255,.32);
+    box-shadow:0 0 20px rgba(164,119,255,.08);
+}
+
+.nav-item.active .nav-icon{color:var(--pink)}
+
+.nav-count{
+    margin-left:auto;
+    background:var(--red);
+    color:white;
+    padding:3px 7px;
+    border-radius:20px;
+    font-size:10px;
+}
+
+.system-card{
+    margin-top:auto;
+    padding:18px;
+    border-radius:17px;
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--border);
+}
+
+.system-icon{font-size:25px;color:var(--teal);margin-bottom:10px}
+.system-card h4{font-size:13px;margin-bottom:8px}
+.system-card p{color:var(--teal);font-size:12px}
+
+.main{flex:1;min-width:0;padding:10px 5px 25px}
+
+.topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:27px;
+    flex-wrap:wrap;
+}
+
+.heading h1{font-size:25px;font-weight:700;letter-spacing:-.7px}
+.heading p{color:var(--muted);font-size:13px;margin-top:8px}
+.top-right{display:flex;align-items:center;gap:20px}
+
+.live-status{
+    color:var(--teal);
+    background:rgba(38,217,194,.09);
+    border:1px solid rgba(38,217,194,.2);
+    padding:10px 15px;
+    border-radius:30px;
+    font-size:12px;
+}
+
+.live-dot{
+    display:inline-block;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--teal);
+    margin-right:7px;
+    box-shadow:0 0 10px var(--teal);
+    animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{50%{opacity:.35}}
+
+.clock{color:#c4c8d8;font-size:12px;line-height:1.6}
+
+.page{display:none;animation:pageEnter .35s ease}
+.page.active-page{display:block}
+
+@keyframes pageEnter{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+.page-heading{margin-bottom:22px}
+.page-heading h2{font-size:22px}
+.page-heading p{color:var(--muted);font-size:12px;margin-top:7px}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+    margin-bottom:20px;
+}
+
+.stat-card{
+    padding:20px;
+    border-radius:19px;
+    min-height:120px;
+    position:relative;
+    overflow:hidden;
+    transition:.3s;
+    transform-style:preserve-3d;
+}
+
+.stat-card:hover{
+    transform:translateY(-6px) perspective(800px) rotateX(2deg);
+    border-color:rgba(164,119,255,.35);
+    box-shadow:0 18px 40px rgba(0,0,0,.3),0 0 22px rgba(164,119,255,.09);
+}
+
+.stat-card:after{
+    content:"";
+    position:absolute;
+    width:130px;
+    height:130px;
+    border-radius:50%;
+    right:-65px;
+    bottom:-90px;
+    background:var(--accent);
+    opacity:.10;
+    filter:blur(25px);
+    pointer-events:none;
+}
+
+.stat-icon{
+    width:43px;
+    height:43px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    font-size:21px;
+    background:var(--icon-bg);
+    color:var(--accent);
+}
+
+.stat-value{font-size:29px;font-weight:700;margin-top:13px}
+.stat-label{color:#a9aec2;font-size:12px;margin-top:5px}
+
+.purple{--accent:#ae85ff;--icon-bg:rgba(164,119,255,.15)}
+.pink{--accent:#ff648e;--icon-bg:rgba(255,82,109,.14)}
+.teal{--accent:#28ddc5;--icon-bg:rgba(38,217,194,.13)}
+.blue{--accent:#75a5ff;--icon-bg:rgba(117,165,255,.14)}
+
+.panel{
+    border-radius:20px;
+    padding:18px;
+    min-width:0;
+    margin-bottom:17px;
+    position:relative;
+    overflow:hidden;
+    transition:border-color .3s,box-shadow .3s;
+}
+
+.panel:hover{
+    border-color:rgba(164,119,255,.25);
+    box-shadow:0 15px 40px rgba(0,0,0,.22);
+}
+
+.panel-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:17px;
+    flex-wrap:wrap;
+}
+
+.panel-title{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:14px;
+    font-weight:600;
+}
+
+.panel-title .symbol{color:var(--purple);font-size:18px}
+
+.small-tag{
+    font-size:10px;
+    color:var(--teal);
+    background:rgba(38,217,194,.10);
+    border:1px solid rgba(38,217,194,.2);
+    border-radius:20px;
+    padding:5px 9px;
+}
+
+.camera-wrap{
+    position:relative;
+    border-radius:14px;
+    overflow:hidden;
+    background:#080b13;
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 0 22px rgba(164,119,255,.08);
+}
+
+.camera-wrap img,
+.camera-wrap video{
+    width:100%;
+    max-height:520px;
+    min-height:260px;
+    display:block;
+    object-fit:contain;
+    background:#080b13;
+}
+
+.recorded-upload{margin-top:18px}
+
+.recorded-upload input[type=file]{
+    width:100%;
+    padding:13px;
+    border:1px dashed rgba(164,119,255,.45);
+    border-radius:12px;
+    background:rgba(255,255,255,.035);
+    color:var(--muted);
+    margin:12px 0;
+}
+
+.recorded-action{
+    border:0;
+    border-radius:10px;
+    padding:11px 17px;
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+    background:linear-gradient(135deg,#8b5cf6,#d946a6);
+    transition:.25s;
+}
+
+.recorded-action:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(164,119,255,.2)}
+.recorded-action:disabled{opacity:.5;cursor:not-allowed}
+
+.recorded-progress{
+    width:100%;
+    height:8px;
+    margin-top:12px;
+    border-radius:20px;
+    background:rgba(255,255,255,.09);
+    overflow:hidden;
+}
+
+.recorded-progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--purple),var(--teal));
+    transition:width .25s ease;
+}
+
+.recorded-status{
+    color:var(--muted);
+    font-size:12px;
+    margin-top:10px;
+    line-height:1.6;
+}
+
+.recorded-video-wrap{margin-top:18px;display:none}
+.recorded-video-wrap video{width:100%;border-radius:12px;background:#05070d}
+
+.camera-label{
+    position:absolute;
+    top:12px;
+    left:12px;
+    padding:7px 11px;
+    background:rgba(5,8,15,.78);
+    border-radius:8px;
+    font-size:10px;
+}
+
+.camera-label span{color:var(--red);margin-right:5px}
+
+.camera-info{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-top:15px;
+}
+
+.info-box{
+    padding:16px;
+    border-radius:13px;
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--border);
+}
+
+.info-box h4{font-size:11px;color:var(--muted);font-weight:500}
+.info-box p{font-size:17px;font-weight:600;margin-top:8px}
+
+.section-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:17px;
+}
+
+.zone-item{
+    padding:14px;
+    border-radius:13px;
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.055);
+    margin-bottom:11px;
+    transition:.25s;
+}
+
+.zone-item:hover{
+    transform:translateX(3px);
+    border-color:rgba(164,119,255,.25);
+}
+
+.zone-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:7px;
+    margin-bottom:11px;
+}
+
+.zone-name{font-size:12px;font-weight:600}
+.zone-count{color:#c6cadd;font-size:11px;margin-top:7px}
+
+.zone-status{
+    font-size:10px;
+    padding:5px 9px;
+    border-radius:20px;
+    white-space:nowrap;
+}
+
+.status-low{color:var(--teal);background:rgba(38,217,194,.12)}
+.status-medium{color:#ffcb69;background:rgba(255,190,80,.12)}
+.status-high{color:#ff7086;background:rgba(255,82,109,.14)}
+
+.progress{
+    height:6px;
+    background:rgba(255,255,255,.08);
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    height:100%;
+    border-radius:10px;
+    background:linear-gradient(90deg,var(--purple),var(--pink));
+    transition:width .5s;
+}
+
+.gauge{
+    width:180px;
+    height:100px;
+    margin:24px auto 10px;
+    position:relative;
+    overflow:hidden;
+}
+
+.gauge-track,.gauge-value{
+    position:absolute;
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    border:15px solid rgba(255,255,255,.07);
+    border-bottom-color:transparent;
+    border-left-color:transparent;
+    transform:rotate(-45deg);
+}
+
+.gauge-value{
+    border-color:var(--teal);
+    border-bottom-color:transparent;
+    border-left-color:transparent;
+    transition:transform .6s,border-color .6s;
+}
+
+.gauge-center{
+    position:absolute;
+    top:52px;
+    width:100%;
+    text-align:center;
+    font-size:27px;
+    font-weight:700;
+}
+
+.gauge-caption{
+    text-align:center;
+    color:var(--teal);
+    font-size:12px;
+    font-weight:600;
+    margin-top:10px;
+}
+
+.gauge-note{
+    margin-top:25px;
+    background:rgba(164,119,255,.09);
+    padding:12px;
+    border-radius:10px;
+    color:#cbb8ff;
+    text-align:center;
+    font-size:11px;
+}
+
+.alert-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:13px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.alert-icon{font-size:16px;color:var(--red)}
+.alert-message{font-size:11px;line-height:1.5;color:#e1e3ef}
+.alert-time{color:var(--muted);font-size:10px;margin-top:4px}
+
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+
+th{
+    color:#9299b2;
+    font-size:10px;
+    font-weight:500;
+    text-align:left;
+    padding:13px 10px;
+    background:rgba(255,255,255,.035);
+}
+
+td{
+    padding:13px 10px;
+    font-size:11px;
+    color:#d9dbea;
+    border-bottom:1px solid rgba(255,255,255,.055);
+}
+
+.table-wrap{overflow-x:auto}
+.empty{color:var(--muted);text-align:center;padding:20px 5px;font-size:11px}
+
+.settings-row{
+    padding:18px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    background:rgba(255,255,255,.025);
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    font-size:13px;
+}
+
+.settings-row span:last-child{color:var(--teal)}
+
+.footer{
+    color:#6e748b;
+    text-align:center;
+    font-size:10px;
+    margin-top:25px;
+}
+
+#alert-toast{
+    position:fixed;
+    top:25px;
+    right:25px;
+    z-index:99999;
+    width:min(360px,calc(100vw - 35px));
+    padding:18px;
+    border-radius:16px;
+    background:rgba(35,17,30,.97);
+    border:1px solid rgba(255,82,109,.65);
+    box-shadow:0 10px 40px rgba(255,40,80,.22);
+    display:none;
+    animation:toastEnter .3s ease;
+}
+
+#alert-toast.show{display:block}
+#alert-toast h3{color:#ff647e;font-size:14px;margin-bottom:8px}
+#alert-toast p{color:#f3f4fc;font-size:12px;line-height:1.6}
+#alert-toast .toast-time{color:#a9aec2;font-size:10px;margin-top:8px}
+
+@keyframes toastEnter{
+    from{opacity:0;transform:translateX(25px)}
+    to{opacity:1;transform:translateX(0)}
+}
+
+.notification-button{
+    padding:9px 13px;
+    border-radius:9px;
+    border:1px solid rgba(164,119,255,.35);
+    background:rgba(164,119,255,.13);
+    color:#d8c5ff;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:11px;
+}
+
+.notification-button:hover{background:rgba(164,119,255,.25)}
+
+.siren-panel{
+    padding:20px;
+    margin-bottom:17px;
+    border-radius:18px;
+    border:1px solid rgba(255,82,109,.3);
+    background:rgba(255,82,109,.055);
+}
+
+.siren-panel h3{font-size:15px;color:#ff7086;margin-bottom:8px}
+.siren-panel p{font-size:12px;color:var(--muted);margin-bottom:15px;line-height:1.6}
+
+.siren-buttons{display:flex;gap:10px;flex-wrap:wrap}
+
+.siren-button{
+    padding:11px 16px;
+    border-radius:9px;
+    border:1px solid rgba(255,255,255,.15);
+    cursor:pointer;
+    font-family:inherit;
+    font-size:11px;
+    font-weight:600;
+    color:white;
+}
+
+.siren-enable{background:rgba(38,217,194,.15);border-color:rgba(38,217,194,.4);color:#26d9c2}
+.siren-stop{background:rgba(255,82,109,.15);border-color:rgba(255,82,109,.4);color:#ff7086}
+.siren-test{background:rgba(164,119,255,.15);border-color:rgba(164,119,255,.4);color:#cbb8ff}
+
+.siren-active{
+    color:#ff526d !important;
+    font-weight:700;
+    animation:sirenPulse 1s infinite;
+}
+
+@keyframes sirenPulse{50%{opacity:.4}}
+
+@media(max-width:1200px){
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:850px){
+    .app{padding:10px;gap:12px}
+    .sidebar{width:68px;padding:15px 8px}
+    .brand h2,.brand p,.nav-label,.nav-text,
+    .nav-count,.system-card h4,.system-card p{display:none}
+    .brand{padding:5px 0 20px}
+    .brand-icon{width:45px;height:45px;font-size:23px}
+    .nav-item{justify-content:center;padding:13px 5px}
+    .nav-item .nav-icon{width:auto}
+    .system-card{text-align:center;padding:12px 5px}
+    .section-grid{grid-template-columns:1fr}
+}
+
+@media(max-width:600px){
+    .main{padding:8px 0}
+    .heading h1{font-size:20px}
+    .heading p{font-size:11px}
+    .clock{display:none}
+    .live-status{font-size:10px;padding:8px 10px}
+    .stats-grid{gap:9px}
+    .stat-card{padding:13px;min-height:105px}
+    .stat-value{font-size:23px}
+    .stat-icon{width:35px;height:35px}
+    .camera-wrap img{height:230px}
+    .camera-info{grid-template-columns:1fr}
+    .panel{padding:14px}
+    #alert-toast{top:12px;right:12px}
+    .holo-ring{width:180px;height:180px;right:-70px;top:25%}
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,*:before,*:after{
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:.01ms !important;
+    }
+}
+
+
+/* ===== SOFT PREMIUM GLASSMORPHISM THEME ===== */
+
+/* ==========================================
+   PREMIUM DARK SPACE - CROWD MONITORING UI
+========================================== */
+
+:root {
+    --bg: #070b16;
+    --panel: rgba(17, 27, 48, .78);
+    --border: rgba(125, 165, 220, .15);
+    --purple: #8b8cff;
+    --pink: #ed7bba;
+    --teal: #35dfd0;
+    --red: #ff607b;
+    --text: #edf3ff;
+    --muted: #91a1bd;
+    --accent-blue: #56aaff;
+    --glass: rgba(16, 27, 49, .76);
+}
+
+html {
+    background: #070b16;
+    scroll-behavior: smooth;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(50, 91, 190, .17), transparent 35%),
+        radial-gradient(ellipse at 90% 25%, rgba(24, 166, 200, .10), transparent 32%),
+        #070b16 !important;
+    color: var(--text);
+}
+
+/* SPACE BACKGROUND */
+
+.background {
+    z-index: -2;
+    background:
+        radial-gradient(ellipse at 15% 10%, rgba(69, 93, 210, .18), transparent 40%),
+        radial-gradient(ellipse at 90% 30%, rgba(22, 165, 190, .10), transparent 38%),
+        #070b16 !important;
+}
+
+.background:before {
+    background-image:
+        linear-gradient(rgba(130, 170, 255, .018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130, 170, 255, .018) 1px, transparent 1px);
+    background-size: 55px 55px;
+}
+
+.background .orb {
+    opacity: .16 !important;
+    filter: blur(115px);
+}
+
+.background .orb.one { background: #536dff !important; }
+.background .orb.two { background: #16b9d2 !important; }
+.background .orb.three { background: #a05bff !important; }
+
+.holo-ring {
+    opacity: .45;
+    border-color: rgba(92, 156, 255, .14);
+    box-shadow: 0 0 45px rgba(70, 130, 255, .08);
+}
+
+/* APP LAYOUT */
+
+.app {
+    position: relative;
+    z-index: 2;
+    gap: 23px;
+    padding: 22px;
+}
+
+.main {
+    padding: 9px 5px 30px;
+}
+
+/* FLOATING SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    min-height: 570px;
+    height: calc(100vh - 44px);
+    top: 22px;
+    padding: 24px 16px;
+    border-radius: 23px;
+    background: rgba(10, 19, 37, .91) !important;
+    border: 1px solid rgba(130, 170, 235, .15) !important;
+    box-shadow:
+        0 20px 65px rgba(0, 0, 0, .35),
+        inset 0 1px rgba(255, 255, 255, .04) !important;
+    backdrop-filter: blur(25px) saturate(150%) !important;
+}
+
+.brand {
+    padding-bottom: 26px;
+    border-bottom: 1px solid rgba(135, 170, 225, .12);
+}
+
+.brand-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 19px;
+    font-size: 30px;
+    color: #a9d9ff;
+    background: linear-gradient(140deg, #243f80, #126c91) !important;
+    border: 1px solid rgba(95, 180, 255, .35);
+    box-shadow: 0 0 30px rgba(52, 143, 255, .20);
+}
+
+.brand h2 {
+    font-size: 15px;
+    letter-spacing: -.3px;
+    line-height: 1.6;
+}
+
+.brand p {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #8298b8;
+}
+
+.nav-label {
+    color: #7187a8;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: 27px;
+}
+
+.nav-item {
+    padding: 13px 13px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    color: #9baecb;
+    font-size: 12px;
+    transition: all .25s ease;
+}
+
+.nav-icon {
+    width: 23px;
+    font-size: 19px;
+    color: #8fa9ca;
+}
+
+.nav-item:hover {
+    color: white;
+    background: rgba(62, 137, 225, .12);
+    border-color: rgba(85, 164, 255, .15);
+    transform: translateX(4px);
+}
+
+.nav-item.active {
+    color: #fff;
+    background: linear-gradient(
+        105deg,
+        rgba(55, 119, 225, .28),
+        rgba(34, 175, 205, .12)
+    ) !important;
+    border: 1px solid rgba(86, 165, 255, .30) !important;
+    box-shadow:
+        0 5px 20px rgba(42, 112, 220, .12),
+        inset 3px 0 #58baff;
+}
+
+.nav-item.active .nav-icon {
+    color: #63c5ff;
+}
+
+.nav-count {
+    background: linear-gradient(135deg, #f14d75, #bd3867);
+    box-shadow: 0 0 12px rgba(255, 80, 120, .25);
+}
+
+.system-card {
+    background: linear-gradient(
+        135deg,
+        rgba(29, 65, 92, .45),
+        rgba(20, 37, 64, .45)
+    ) !important;
+    border: 1px solid rgba(64, 195, 190, .17) !important;
+    border-radius: 15px;
+}
+
+.system-icon {
+    color: #40dfd0;
+}
+
+/* TOPBAR */
+
+.topbar {
+    margin-bottom: 30px;
+    padding: 17px 20px;
+    border: 1px solid rgba(125, 165, 220, .13);
+    border-radius: 18px;
+    background: rgba(14, 25, 45, .62);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .13);
+}
+
+.heading h1 {
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -.9px;
+    color: #f2f7ff;
+}
+
+.heading p {
+    color: #8fa6c7;
+    font-size: 12px;
+}
+
+.live-status {
+    color: #48dfce;
+    background: rgba(43, 215, 190, .08);
+    border: 1px solid rgba(43, 215, 190, .23);
+    padding: 10px 15px;
+    font-weight: 600;
+    letter-spacing: .3px;
+}
+
+.live-dot {
+    background: #36dfce;
+    box-shadow: 0 0 12px #36dfce;
+}
+
+.clock {
+    color: #b8c9e2;
+    font-size: 12px;
+}
+
+/* PAGE TRANSITIONS */
+
+.page {
+    animation: pageEnter .35s ease both;
+}
+
+.page-heading {
+    display: none !important;
+}
+
+/* STAT CARDS */
+
+.stats-grid {
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    min-height: 143px;
+    padding: 21px;
+    border-radius: 19px;
+    background: linear-gradient(
+        145deg,
+        rgba(24, 43, 73, .94),
+        rgba(13, 25, 47, .94)
+    ) !important;
+    border: 1px solid rgba(126, 169, 230, .15) !important;
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, .19),
+        inset 0 1px rgba(255, 255, 255, .035) !important;
+    transition: transform .3s ease, border-color .3s ease,
+                box-shadow .3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(91, 178, 255, .42) !important;
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, .28),
+        0 0 25px rgba(52, 135, 245, .12) !important;
+}
+
+.stat-card:after {
+    opacity: .16;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 14px;
+    border: 1px solid rgba(130, 180, 255, .12);
+}
+
+.purple {
+    --accent: #9b9aff;
+    --icon-bg: rgba(139, 140, 255, .14);
+}
+
+.pink {
+    --accent: #ff7d9b;
+    --icon-bg: rgba(255, 97, 125, .13);
+}
+
+.teal {
+    --accent: #42e2d0;
+    --icon-bg: rgba(54, 223, 207, .12);
+}
+
+.blue {
+    --accent: #59c5ff;
+    --icon-bg: rgba(83, 190, 255, .13);
+}
+
+.stat-value {
+    color: #f1f6ff;
+    font-size: 30px;
+    letter-spacing: -.8px;
+}
+
+.stat-label {
+    color: #9aacc8;
+    font-size: 11px;
+    letter-spacing: .2px;
+}
+
+/* PANELS */
+
+.panel {
+    padding: 21px;
+    margin-bottom: 19px;
+    border-radius: 19px;
+    background: rgba(15, 27, 49, .82) !important;
+    border: 1px solid rgba(124, 165, 222, .15) !important;
+    box-shadow:
+        0 12px 36px rgba(0, 0, 0, .20),
+        inset 0 1px rgba(255, 255, 255, .035) !important;
+    backdrop-filter: blur(22px) saturate(140%) !important;
+}
+
+.panel:hover {
+    border-color: rgba(83, 164, 255, .27) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .23) !important;
+}
+
+.panel-header {
+    margin-bottom: 20px;
+}
+
+.panel-title {
+    color: #eaf3ff;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.panel-title .symbol {
+    color: #62baff;
+}
+
+.small-tag {
+    padding: 6px 11px;
+    border-radius: 20px;
+    color: #4be0d0;
+    background: rgba(54, 223, 207, .08);
+    border: 1px solid rgba(54, 223, 207, .18);
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+/* CAMERA MONITORING */
+
+.camera-wrap {
+    border: 1px solid rgba(82, 161, 255, .27) !important;
+    border-radius: 16px;
+    background: #030814 !important;
+    box-shadow:
+        0 0 0 4px rgba(70, 135, 220, .045),
+        0 12px 30px rgba(0, 0, 0, .25) !important;
+}
+
+.camera-wrap img,
+.camera-wrap video {
+    background: #030814;
+}
+
+.camera-label {
+    top: 15px;
+    left: 15px;
+    padding: 8px 13px;
+    background: rgba(5, 14, 28, .91);
+    border: 1px solid rgba(80, 165, 255, .25);
+    color: #d8eaff;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+.camera-label span {
+    color: #ff5476;
+    text-shadow: 0 0 10px #ff5476;
+}
+
+/* CAMERA INFO */
+
+.camera-info {
+    gap: 14px;
+}
+
+.info-box {
+    padding: 17px;
+    border-radius: 14px;
+    background: linear-gradient(
+        135deg,
+        rgba(29, 53, 84, .56),
+        rgba(16, 33, 59, .62)
+    );
+    border: 1px solid rgba(125, 170, 225, .14);
+}
+
+.info-box h4 {
+    color: #91a9c9;
+    font-size: 11px;
+}
+
+.info-box p {
+    color: #e8f3ff;
+    font-size: 18px;
+}
+
+/* ZONE MONITORING */
+
+.zone-item {
+    padding: 15px;
+    border-radius: 13px;
+    background: rgba(25, 45, 73, .48);
+    border: 1px solid rgba(130, 170, 225, .12);
+    transition: all .25s ease;
+}
+
+.zone-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(86, 172, 255, .30);
+    background: rgba(29, 57, 91, .56);
+}
+
+.zone-name {
+    color: #e7f1ff;
+    font-size: 12px;
+}
+
+.zone-count {
+    color: #9fb2ce;
+}
+
+.progress {
+    height: 7px;
+    background: rgba(130, 165, 210, .12);
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #477cf3, #39c6e9);
+    box-shadow: 0 0 10px rgba(62, 159, 255, .20);
+}
+
+.status-low {
+    color: #43dfce;
+    background: rgba(54, 223, 207, .11);
+}
+
+.status-medium {
+    color: #ffcc76;
+    background: rgba(255, 190, 80, .12);
+}
+
+.status-high {
+    color: #ff7892;
+    background: rgba(255, 82, 109, .13);
+}
+
+/* CONGESTION GAUGE */
+
+.gauge-track {
+    border-color: rgba(130, 165, 210, .13);
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+}
+
+.gauge-center {
+    color: #f1f6ff;
+}
+
+.gauge-note {
+    background: rgba(70, 120, 200, .10);
+    border: 1px solid rgba(90, 155, 245, .13);
+    color: #a9ccf5;
+    border-radius: 12px;
+}
+
+/* ALERTS */
+
+.siren-panel {
+    border-radius: 17px;
+    background: linear-gradient(
+        125deg,
+        rgba(105, 34, 59, .18),
+        rgba(36, 24, 46, .48)
+    ) !important;
+    border: 1px solid rgba(255, 91, 124, .25) !important;
+}
+
+.siren-panel h3 {
+    color: #ff829a;
+}
+
+.siren-panel p {
+    color: #aab8ce;
+}
+
+.siren-button {
+    padding: 12px 17px;
+    border-radius: 10px;
+    transition: all .2s ease;
+}
+
+.siren-button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.2);
+}
+
+.siren-enable {
+    color: #43dfce;
+    background: rgba(54, 223, 207, .10);
+    border-color: rgba(54, 223, 207, .28);
+}
+
+.siren-test {
+    color: #9abaff;
+    background: rgba(100, 140, 255, .12);
+    border-color: rgba(100, 140, 255, .28);
+}
+
+.siren-stop {
+    color: #ff8198;
+    background: rgba(255, 82, 109, .12);
+    border-color: rgba(255, 82, 109, .28);
+}
+
+.alert-item {
+    padding: 16px 12px;
+    border-bottom: 1px solid rgba(130, 170, 225, .10);
+    border-radius: 9px;
+    transition: background .2s ease;
+}
+
+.alert-item:hover {
+    background: rgba(70, 125, 205, .07);
+}
+
+.alert-icon {
+    color: #ff708b;
+    font-size: 18px;
+}
+
+.alert-message {
+    color: #e4edfa;
+    font-size: 12px;
+}
+
+.alert-time {
+    color: #849bb9;
+    font-size: 10px;
+}
+
+/* TABLES */
+
+.table-wrap {
+    border-radius: 13px;
+    border: 1px solid rgba(125, 165, 220, .13);
+    background: rgba(10, 20, 37, .32) !important;
+}
+
+table {
+    min-width: 520px;
+}
+
+th {
+    color: #9eb6d7;
+    background: rgba(32, 56, 91, .55);
+    padding: 16px 13px;
+    font-size: 10px;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+td {
+    color: #d8e5f7;
+    padding: 16px 13px;
+    border-bottom: 1px solid rgba(125, 165, 220, .09);
+    font-size: 11px;
+}
+
+tbody tr {
+    transition: background .2s ease;
+}
+
+tbody tr:hover {
+    background: rgba(61, 132, 220, .09);
+}
+
+.empty {
+    color: #91a4c1;
+    padding: 25px;
+}
+
+/* SETTINGS */
+
+.settings-row {
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: rgba(27, 48, 76, .42);
+    border: 1px solid rgba(125, 165, 220, .12);
+    color: #dce8f8;
+    transition: border-color .2s, background .2s;
+}
+
+.settings-row:hover {
+    background: rgba(36, 65, 102, .46);
+    border-color: rgba(83, 166, 255, .25);
+}
+
+.settings-row span:first-child {
+    color: #a7bad4;
+}
+
+.settings-row span:last-child {
+    color: #4bdccf;
+    font-weight: 600;
+}
+
+/* UPLOAD AREA */
+
+.recorded-upload input[type=file] {
+    padding: 15px;
+    border: 1px dashed rgba(89, 166, 255, .35);
+    border-radius: 13px;
+    background: rgba(12, 27, 49, .65);
+    color: #a8bdd9;
+}
+
+.recorded-action {
+    background: linear-gradient(120deg, #386fe0, #087f9f);
+    border: 1px solid rgba(120, 190, 255, .18);
+    border-radius: 10px;
+    padding: 12px 19px;
+    box-shadow: 0 6px 20px rgba(30, 110, 220, .17);
+}
+
+.recorded-action:hover {
+    box-shadow: 0 8px 25px rgba(30, 145, 230, .25);
+}
+
+.recorded-progress {
+    background: rgba(125, 165, 220, .13);
+}
+
+.recorded-progress-fill {
+    background: linear-gradient(90deg, #5784ff, #36dccc);
+}
+
+.recorded-status {
+    color: #9aadc9;
+}
+
+/* NOTIFICATIONS */
+
+.notification-button {
+    color: #91caff;
+    background: rgba(52, 126, 218, .12);
+    border: 1px solid rgba(75, 169, 255, .25);
+    border-radius: 9px;
+    padding: 10px 13px;
+    transition: .2s;
+}
+
+.notification-button:hover {
+    background: rgba(52, 126, 218, .24);
+}
+
+#alert-toast {
+    background: rgba(19, 25, 43, .97);
+    border: 1px solid rgba(255, 82, 109, .55);
+    box-shadow: 0 12px 45px rgba(255, 40, 80, .18);
+}
+
+/* FOOTER */
+
+.footer {
+    color: #7087a8;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    padding: 18px 0;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #091323;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(82, 143, 220, .45);
+    border-radius: 20px;
+}
+
+/* MOBILE */
+
+@media(max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 850px) {
+    .app {
+        padding: 12px;
+        gap: 13px;
+    }
+
+    .sidebar {
+        top: 12px;
+        height: calc(100vh - 24px);
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+}
+
+@media(max-width: 600px) {
+    .main {
+        padding: 5px 0 20px;
+    }
+
+    .topbar {
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .heading h1 {
+        font-size: 19px;
+    }
+
+    .heading p {
+        font-size: 10px;
+    }
+
+    .top-right {
+        gap: 8px;
+    }
+
+    .live-status {
+        padding: 8px 10px;
+        font-size: 9px;
+    }
+
+    .stats-grid {
+        gap: 9px;
+    }
+
+    .stat-card {
+        padding: 13px;
+        min-height: 112px;
+    }
+
+    .stat-value {
+        font-size: 23px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+    }
+
+    .panel {
+        padding: 14px;
+        border-radius: 15px;
+    }
+
+    .camera-wrap img,
+    .camera-wrap video {
+        min-height: 200px;
+    }
+
+    .camera-info {
+        grid-template-columns: 1fr;
+    }
+
+    .clock {
+        display: none;
+    }
+
+    .holo-ring {
+        width: 180px;
+        height: 180px;
+        right: -80px;
+        top: 25%;
+    }
+}
+/* 3D SPACE WARP CANVAS */
+
+#space-warp-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .55;
+}
+
+.app {
+    position: relative;
+    z-index: 2;
+}
+
+.background {
+    pointer-events: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="background">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+    <div class="holo-ring"></div>
+</div>
+<canvas id="space-warp-canvas"></canvas>
+
+<div id="alert-toast" role="alert" aria-live="assertive">
+    <h3>⚠ HIGH CROWD ALERT</h3>
+    <p id="toast-message">High crowd density detected.</p>
+    <div class="toast-time" id="toast-time"></div>
+</div>
+
+<div class="app">
+
+<aside class="sidebar glass">
+    <div class="brand">
+        <div class="brand-icon">◉</div>
+        <h2>Intelligent Crowd<br>Monitoring</h2>
+        <p>MONITOR · ANALYZE · ENSURE SAFETY</p>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <button class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span>
+    </button>
+    <button class="nav-item" data-page="live">
+        <span class="nav-icon">◉</span><span class="nav-text">Live Monitoring</span>
+    </button>
+    <button class="nav-item" data-page="analytics">
+        <span class="nav-icon">▥</span><span class="nav-text">Analytics</span>
+    </button>
+    <button class="nav-item" data-page="alerts">
+        <span class="nav-icon">♧</span><span class="nav-text">Alerts</span>
+        <span class="nav-count" id="alert-nav-count">{{ total_alerts }}</span>
+    </button>
+    <button class="nav-item" data-page="records">
+        <span class="nav-icon">▤</span><span class="nav-text">Records</span>
+    </button>
+    <button class="nav-item" data-page="movement">
+        <span class="nav-icon">⇄</span><span class="nav-text">Movement History</span>
+    </button>
+
+    <div class="nav-label">SYSTEM</div>
+    <button class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙</span><span class="nav-text">Settings</span>
+    </button>
+
+    <div class="system-card">
+        <div class="system-icon">⬡</div>
+        <h4>System Status</h4>
+        <p>● Operational</p>
+    </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div class="heading">
+        <h1 id="welcome-title">Welcome Back! 👋</h1>
+        <p id="welcome-subtitle">Real-Time Crowd Monitoring Dashboard</p>
+    </div>
+    <div class="top-right">
+        <div class="live-status"><span class="live-dot"></span> Live Monitoring</div>
+        <div class="clock">
+            <div id="current-time">--:--:--</div>
+            <div id="current-date">Loading...</div>
+        </div>
+    </div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="page active-page" id="page-dashboard">
+
+    <div class="stats-grid">
+        <div class="stat-card glass purple">
+            <div class="stat-icon">♟</div>
+            <div class="stat-value" id="total-crowd">
+                {% if records %}{{ records.0.people_count }}{% else %}0{% endif %}
+            </div>
+            <div class="stat-label">Latest Crowd Count</div>
+        </div>
+
+        <div class="stat-card glass pink">
+            <div class="stat-icon">⚠</div>
+            <div class="stat-value" id="total-alerts">{{ total_alerts }}</div>
+            <div class="stat-label">Total Alerts</div>
+        </div>
+
+        <div class="stat-card glass teal">
+            <div class="stat-icon">▥</div>
+            <div class="stat-value">3</div>
+            <div class="stat-label">Monitored Zones</div>
+        </div>
+
+        <div class="stat-card glass blue">
+            <div class="stat-icon">◉</div>
+            <div class="stat-value" id="crowd-status">
+                {% if records %}{{ records.0.crowd_level }}{% else %}LOW{% endif %}
+            </div>
+            <div class="stat-label">Current Crowd Status</div>
+        </div>
+    </div>
+
+    <div class="section-grid">
+        <div class="panel glass">
+            <div class="panel-header">
+                <div class="panel-title">▥ Zone Monitoring</div>
+                <span class="small-tag">LIVE DATA</span>
+            </div>
+            <div id="dashboard-zones">
+                {% for zone in latest_zone_data %}
+                <div class="zone-item">
+                    <div class="zone-top">
+                        <div>
+                            <div class="zone-name">{{ zone.zone }}</div>
+                            <div class="zone-count">{{ zone.count }} People</div>
+                        </div>
+                        <span class="zone-status {% if zone.status == 'HIGH' %}status-high{% elif zone.status == 'MEDIUM' %}status-medium{% else %}status-low{% endif %}">{{ zone.status }}</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill" style="width:{% if zone.count >= 10 %}100{% else %}{{ zone.count|default:0 }}0{% endif %}%"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="empty">Waiting for zone data...</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel glass">
+            <div class="panel-header"><div class="panel-title">⌁ Congestion Level</div></div>
+            <div class="gauge">
+                <div class="gauge-track"></div>
+                <div class="gauge-value" id="dashboard-gauge"></div>
+                <div class="gauge-center" id="dashboard-gauge-number">--</div>
+            </div>
+            <div class="gauge-caption" id="dashboard-gauge-status">Waiting for data</div>
+            <div class="gauge-note" id="dashboard-gauge-note">Monitoring crowd density across zones</div>
+        </div>
+    </div>
+
+    <div class="panel glass">
+        <div class="panel-header">
+            <div class="panel-title">◉ Monitoring Overview</div>
+            <span class="small-tag">SYSTEM ACTIVE</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.8">
+            Your crowd monitoring system tracks people, monitors zone-wise density,
+            identifies congestion levels and records movement between monitored zones.
+            Open Live Monitoring to view the camera feed.
+        </p>
+    </div>
+</section>
+
+<!-- LIVE MONITORING -->
+
+<section class="page" id="page-live">
+    <div class="page-heading">
+        <h2>Live Monitoring</h2>
+        <p>Real-time camera surveillance and person detection</p>
+    </div>
+
+    <div class="panel glass">
+        <div class="panel-header">
+            <div class="panel-title"><span class="symbol">◉</span> Live Camera Feed</div>
+            <span class="small-tag"><span class="live-dot"></span> LIVE</span>
+        </div>
+
+        <div class="camera-wrap">
+            <img id="live-camera" src="{% url 'camera_frame' %}" alt="Live Camera Feed">
+            <div class="camera-label"><span>●</span> LIVE SURVEILLANCE</div>
+        </div>
+
+        <div class="camera-info">
+            <div class="info-box">
+                <h4>Monitoring Status</h4>
+                <p style="color:var(--teal)">● Active</p>
+            </div>
+            <div class="info-box">
+                <h4>Current Crowd</h4>
+                <p id="live-crowd-count">0 People</p>
+            </div>
+            <div class="info-box">
+                <h4>Congestion Level</h4>
+                <p id="live-crowd-status" style="color:var(--teal)">LOW</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel glass recorded-upload">
+        <div class="panel-header">
+            <div class="panel-title"><span class="symbol">▣</span> Recorded CCTV Video Analysis</div>
+            <span class="small-tag">UPLOAD & ANALYSE</span>
+        </div>
+
+        <p style="font-size:12px;color:var(--muted);line-height:1.8">
+            Upload an MP4, AVI, MOV or MKV CCTV recording. The system will detect and track people,
+            draw the three monitoring zones, calculate congestion levels and save crowd alerts.
+            The annotated video will appear here when processing is complete.
+        </p>
+
+        <input type="file" id="recorded-video-file" accept=".mp4,.avi,.mov,.mkv,video/*">
+
+        <button class="recorded-action" id="recorded-upload-button" onclick="uploadRecordedVideo()">
+            Upload & Analyse Video
+        </button>
+
+        <div class="recorded-progress">
+            <div class="recorded-progress-fill" id="recorded-progress-fill"></div>
+        </div>
+
+        <p class="recorded-status" id="recorded-video-status">
+            No recorded video selected. Maximum upload size: 500 MB.
+        </p>
+
+        <div class="recorded-video-wrap" id="recorded-video-wrap">
+            <div class="panel-header" style="margin-top:18px">
+                <div class="panel-title">Processed CCTV Playback</div>
+                <span class="small-tag">ANNOTATED VIDEO</span>
+            </div>
+            <video id="recorded-video-player" controls playsinline preload="metadata">
+                Your browser does not support HTML video playback.
+            </video>
+            <p class="recorded-status" id="recorded-video-summary"></p>
+        </div>
+    </div>
+</section>
+
+<!-- ANALYTICS -->
+
+<section class="page" id="page-analytics">
+    <div class="page-heading">
+        <h2>Analytics & Monitoring</h2>
+        <p>Zone-wise crowd statistics and congestion analysis</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card glass purple">
+            <div class="stat-icon">♟</div>
+            <div class="stat-value" id="analytics-crowd">0</div>
+            <div class="stat-label">Latest Crowd Count</div>
+        </div>
+        <div class="stat-card glass pink">
+            <div class="stat-icon">⚠</div>
+            <div class="stat-value" id="analytics-alerts">{{ total_alerts }}</div>
+            <div class="stat-label">Total Alerts</div>
+        </div>
+    </div>
+
+    <div class="section-grid">
+        <div class="panel glass">
+            <div class="panel-header"><div class="panel-title">▥ Zone-wise Statistics</div></div>
+            <div id="analytics-zones">
+                {% for zone in latest_zone_data %}
+                <div class="zone-item">
+                    <div class="zone-top">
+                        <div>
+                            <div class="zone-name">{{ zone.zone }}</div>
+                            <div class="zone-count">{{ zone.count }} People</div>
+                        </div>
+                        <span class="zone-status {% if zone.status == 'HIGH' %}status-high{% elif zone.status == 'MEDIUM' %}status-medium{% else %}status-low{% endif %}">{{ zone.status }}</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill" style="width:{% if zone.count >= 10 %}100{% else %}{{ zone.count|default:0 }}0{% endif %}%"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="empty">Waiting for zone data...</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel glass">
+            <div class="panel-header"><div class="panel-title">⌁ Congestion Analysis</div></div>
+            <div class="gauge">
+                <div class="gauge-track"></div>
+                <div class="gauge-value" id="analytics-gauge"></div>
+                <div class="gauge-center" id="analytics-gauge-number">--</div>
+            </div>
+            <div class="gauge-caption" id="analytics-gauge-status">Waiting for data</div>
+            <div class="gauge-note" id="analytics-gauge-note">Monitoring crowd density across zones</div>
+        </div>
+    </div>
+</section>
+
+<!-- ALERTS -->
+
+<section class="page" id="page-alerts">
+    <div class="page-heading">
+        <h2>Alerts & Notifications</h2>
+        <p>Review crowd congestion alerts and monitoring events</p>
+    </div>
+
+    <div class="siren-panel glass">
+        <h3>🚨 Security Siren Control</h3>
+        <p id="siren-status">Siren is OFF. Enable it to receive automatic audio alerts.</p>
+        <div class="siren-buttons">
+            <button class="siren-button siren-enable" onclick="enableSiren()">🔊 Enable Siren</button>
+            <button class="siren-button siren-test" onclick="testSiren()">▶ Test Siren</button>
+            <button class="siren-button siren-stop" onclick="stopSiren()">■ Stop Siren</button>
+        </div>
+    </div>
+
+    <div class="panel glass">
+        <div class="panel-header">
+            <div class="panel-title">♧ Alert History</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="notification-button" onclick="enableBrowserNotifications()">🔔 Enable Notifications</button>
+                <span class="small-tag">LATEST ALERTS</span>
+            </div>
+        </div>
+        <div id="alerts-container">
+            {% for alert in alerts %}
+            <div class="alert-item">
+                <div class="alert-icon">⚠</div>
+                <div>
+                    <div class="alert-message">{{ alert.message }}</div>
+                    <div class="alert-time">{{ alert.zone }} · {{ alert.timestamp|date:"h:i A" }}</div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="empty">No alerts available</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- RECORDS -->
+
+<section class="page" id="page-records">
+    <div class="page-heading">
+        <h2>Crowd Records</h2>
+        <p>Historical crowd count and congestion records</p>
+    </div>
+
+    <div class="panel glass">
+        <div class="panel-header">
+            <div class="panel-title">▤ Crowd Record History</div>
+            <span class="small-tag">DATABASE RECORDS</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Zone</th><th>People Count</th><th>Crowd Status</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody id="records-body">
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.zone }}</td>
+                        <td>{{ record.people_count }}</td>
+                        <td>{{ record.crowd_level }}</td>
+                        <td>{{ record.timestamp|date:"h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty">No records available</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- MOVEMENT HISTORY -->
+
+<section class="page" id="page-movement">
+    <div class="page-heading">
+        <h2>Person Movement History</h2>
+        <p>Track person movement between monitored zones</p>
+    </div>
+
+    <div class="panel glass">
+        <div class="panel-header">
+            <div class="panel-title">⇄ Movement Tracking</div>
+            <span class="small-tag">TRACKING HISTORY</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Person ID</th><th>From Zone</th><th>To Zone</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody id="movement-body">
+                    {% for movement in movements %}
+                    <tr>
+                        <td>ID {{ movement.person_id }}</td>
+                        <td>{{ movement.from_zone }}</td>
+                        <td>{{ movement.to_zone }}</td>
+                        <td>{{ movement.timestamp|date:"h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty">No movement data available</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- SETTINGS -->
+
+<section class="page" id="page-settings">
+    <div class="page-heading">
+        <h2>System Settings</h2>
+        <p>Intelligent Crowd Monitoring System information</p>
+    </div>
+
+    <div class="panel glass">
+        <div class="panel-header">
+            <div class="panel-title">⚙ System Information</div>
+            <span class="small-tag">OPERATIONAL</span>
+        </div>
+
+        <div class="settings-row"><span>System Name</span><span>Intelligent Crowd Monitoring</span></div>
+        <div class="settings-row"><span>Monitoring Status</span><span>Operational</span></div>
+        <div class="settings-row"><span>Camera Integration</span><span>Enabled</span></div>
+        <div class="settings-row"><span>Person Detection</span><span>YOLOv8</span></div>
+        <div class="settings-row"><span>Object Tracking</span><span>ByteTrack</span></div>
+        <div class="settings-row"><span>Dashboard Refresh</span><span>5 Seconds</span></div>
+        <div class="settings-row"><span>Monitored Zones</span><span>3 Zones</span></div>
+        <div class="settings-row"><span>Database</span><span>Django Database</span></div>
+        <div class="settings-row"><span>Security Siren</span><span>Browser Audio</span></div>
+    </div>
+</section>
+
+<div class="footer">
+    INTELLIGENT CROWD MONITORING SYSTEM · REAL-TIME SURVEILLANCE
+</div>
+
+</main>
+</div>
+
+<script>
+
+/* PAGE NAVIGATION */
+
+
+/* ==========================================
+   INTELLIGENT CROWD MONITORING SYSTEM
+   FIXED DASHBOARD JAVASCRIPT
+========================================== */
+
+/* PAGE NAVIGATION */
+
+const pageNames = {
+    dashboard: {
+        title: "Welcome Back! 👋",
+        subtitle: "Real-Time Crowd Monitoring Dashboard"
+    },
+    live: {
+        title: "Live Monitoring",
+        subtitle: "Real-time camera surveillance and person detection"
+    },
+    analytics: {
+        title: "Analytics & Monitoring",
+        subtitle: "Zone-wise crowd statistics and congestion analysis"
+    },
+    alerts: {
+        title: "Alerts & Notifications",
+        subtitle: "Monitor congestion alerts and events"
+    },
+    records: {
+        title: "Crowd Records",
+        subtitle: "Historical crowd count and congestion records"
+    },
+    movement: {
+        title: "Movement History",
+        subtitle: "Person movement between monitored zones"
+    },
+    settings: {
+        title: "System Settings",
+        subtitle: "System information and configuration"
+    }
+};
+
+function showPage(pageName) {
+    if (!pageNames[pageName]) return;
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active-page");
+    });
+
+    const selectedPage = document.getElementById("page-" + pageName);
+
+    if (selectedPage) {
+        selectedPage.classList.add("active-page");
+    }
+
+    document.querySelectorAll(".nav-item[data-page]").forEach(item => {
+        item.classList.toggle("active", item.dataset.page === pageName);
+    });
+
+    document.getElementById("welcome-title").textContent =
+        pageNames[pageName].title;
+
+    document.getElementById("welcome-subtitle").textContent =
+        pageNames[pageName].subtitle;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    refreshCamera();
+}
+
+document.querySelectorAll(".nav-item[data-page]").forEach(item => {
+    item.addEventListener("click", function () {
+        showPage(this.dataset.page);
+    });
+});
+
+
+/* CLOCK */
+
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("current-time").textContent =
+        now.toLocaleTimeString();
+
+    document.getElementById("current-date").textContent =
+        now.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+
+/* SAFE TEXT */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function formatTime(value) {
+    if (!value) return "--";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return value;
+
+    return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function statusClass(status) {
+    const value = String(status || "").toUpperCase();
+
+    if (value.includes("HIGH")) return "status-high";
+    if (value.includes("MEDIUM")) return "status-medium";
+
+    return "status-low";
+}
+
+
+/* CONGESTION GAUGE */
+
+function updateGauge(prefix, status) {
+    const normalized = String(status || "LOW").toUpperCase();
+
+    let percentage = 20;
+    let color = "#26d9c2";
+    let note = "Crowd density is within a low range";
+
+    if (normalized.includes("HIGH")) {
+        percentage = 85;
+        color = "#ff526d";
+        note = "High crowd density detected";
+    } else if (normalized.includes("MEDIUM")) {
+        percentage = 55;
+        color = "#ffc15b";
+        note = "Moderate crowd density detected";
+    }
+
+    const number = document.getElementById(prefix + "-gauge-number");
+    const statusText = document.getElementById(prefix + "-gauge-status");
+    const noteText = document.getElementById(prefix + "-gauge-note");
+    const gauge = document.getElementById(prefix + "-gauge");
+
+    if (!number || !statusText || !noteText || !gauge) return;
+
+    number.textContent = percentage + "%";
+    number.style.color = color;
+
+    statusText.textContent = normalized + " DENSITY";
+    statusText.style.color = color;
+
+    noteText.textContent = note;
+
+    const angle = -45 + (percentage / 100) * 270;
+
+    gauge.style.transform = `rotate(${angle}deg)`;
+    gauge.style.borderTopColor = color;
+    gauge.style.borderRightColor = color;
+}
+
+
+/* ZONE DATA */
+
+function renderZones(containerId, zones) {
+    if (!Array.isArray(zones)) return;
+
+    const container = document.getElementById(containerId);
+
+    if (!container) return;
+
+    if (!zones.length) {
+        container.innerHTML =
+            '<p class="empty">Waiting for zone data...</p>';
+        return;
+    }
+
+    container.innerHTML = zones.map(zone => {
+        const count = Math.max(0, Number(zone.count) || 0);
+        const status = String(zone.status || "LOW").toUpperCase();
+        const width = Math.min(count * 10, 100);
+
+        return `
+            <div class="zone-item">
+                <div class="zone-top">
+                    <div>
+                        <div class="zone-name">
+                            ${escapeHTML(zone.zone)}
+                        </div>
+                        <div class="zone-count">
+                            ${count} People
+                        </div>
+                    </div>
+
+                    <span class="zone-status ${statusClass(status)}">
+                        ${escapeHTML(status)}
+                    </span>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-fill" style="width:${width}%"></div>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+
+/* CROWD RECORDS */
+
+function renderRecords(records) {
+    if (!Array.isArray(records)) return;
+
+    const body = document.getElementById("records-body");
+
+    if (!body) return;
+
+    if (!records.length) {
+        body.innerHTML =
+            '<tr><td colspan="4" class="empty">No records available</td></tr>';
+        return;
+    }
+
+    body.innerHTML = records.slice(0, 30).map(record => `
+        <tr>
+            <td>${escapeHTML(record.zone)}</td>
+            <td>${escapeHTML(record.people_count)}</td>
+            <td>${escapeHTML(record.crowd_level)}</td>
+            <td>${escapeHTML(formatTime(record.timestamp))}</td>
+        </tr>
+    `).join("");
+}
+
+
+/* ALERT HISTORY */
+
+function renderAlerts(alerts) {
+    if (!Array.isArray(alerts)) return;
+
+    const container = document.getElementById("alerts-container");
+
+    if (!container) return;
+
+    if (!alerts.length) {
+        container.innerHTML =
+            '<p class="empty">No alerts available</p>';
+        return;
+    }
+
+    container.innerHTML = alerts.slice(0, 30).map(alert => `
+        <div class="alert-item">
+            <div class="alert-icon">⚠</div>
+
+            <div>
+                <div class="alert-message">
+                    ${escapeHTML(alert.message)}
+                </div>
+
+                <div class="alert-time">
+                    ${escapeHTML(alert.zone)}
+                    ·
+                    ${escapeHTML(formatTime(alert.timestamp))}
+                </div>
+            </div>
+        </div>
+    `).join("");
+}
+
+
+/* MOVEMENT HISTORY */
+
+function renderMovements(movements) {
+    if (!Array.isArray(movements)) return;
+
+    const body = document.getElementById("movement-body");
+
+    if (!body) return;
+
+    if (!movements.length) {
+        body.innerHTML =
+            '<tr><td colspan="4" class="empty">No movement data available</td></tr>';
+        return;
+    }
+
+    body.innerHTML = movements.slice(0, 50).map(movement => `
+        <tr>
+            <td>ID ${escapeHTML(movement.person_id)}</td>
+            <td>${escapeHTML(movement.from_zone)}</td>
+            <td>${escapeHTML(movement.to_zone)}</td>
+            <td>${escapeHTML(formatTime(movement.timestamp))}</td>
+        </tr>
+    `).join("");
+}
+
+
+/* BROWSER NOTIFICATIONS */
+
+function enableBrowserNotifications() {
+    if (!("Notification" in window)) {
+        alert("Your browser does not support notifications.");
+        return;
+    }
+
+    Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+            alert("Browser notifications enabled successfully!");
+        } else {
+            alert("Notification permission was not granted.");
+        }
+    }).catch(error => {
+        console.error("Notification permission error:", error);
+    });
+}
+
+
+/* ==========================================
+   SECURITY SIREN
+========================================== */
+
+let sirenContext = null;
+let sirenOscillator = null;
+let sirenGain = null;
+let sirenInterval = null;
+let sirenTestTimer = null;
+
+let sirenEnabled = false;
+let sirenActive = false;
+
+
+/* Explicit user activation only */
+
+async function enableSiren() {
+    try {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) {
+            alert("Audio is not supported by this browser.");
+            return;
+        }
+
+        if (!sirenContext) {
+            sirenContext = new AudioContextClass();
+        }
+
+        if (sirenContext.state === "suspended") {
+            await sirenContext.resume();
+        }
+
+        if (sirenContext.state !== "running") {
+            throw new Error("Browser audio is not available.");
+        }
+
+        sirenEnabled = true;
+
+        const status = document.getElementById("siren-status");
+
+        status.textContent =
+            "Siren Enabled - Waiting for HIGH Crowd Alert";
+
+        status.classList.remove("siren-active");
+
+        alert("Security Siren Enabled Successfully!");
+
+    } catch (error) {
+        console.error("Siren enable error:", error);
+
+        alert("Unable to enable siren. Check browser audio settings.");
+    }
+}
+
+
+function startSiren() {
+    if (!sirenEnabled || sirenActive) return;
+
+    if (!sirenContext || sirenContext.state !== "running") {
+        return;
+    }
+
+    try {
+        sirenActive = true;
+
+        sirenOscillator = sirenContext.createOscillator();
+        sirenGain = sirenContext.createGain();
+
+        sirenOscillator.type = "sawtooth";
+        sirenOscillator.frequency.value = 750;
+
+        sirenGain.gain.value = 0.15;
+
+        sirenOscillator.connect(sirenGain);
+        sirenGain.connect(sirenContext.destination);
+
+        sirenOscillator.start();
+
+        let highTone = false;
+
+        sirenInterval = setInterval(() => {
+            if (!sirenOscillator || !sirenContext) return;
+
+            highTone = !highTone;
+
+            sirenOscillator.frequency.setValueAtTime(
+                highTone ? 1000 : 650,
+                sirenContext.currentTime
+            );
+        }, 500);
+
+        const status = document.getElementById("siren-status");
+
+        status.textContent = "🚨 HIGH CROWD ALERT - SIREN ACTIVE";
+        status.classList.add("siren-active");
+
+    } catch (error) {
+        console.error("Siren start error:", error);
+
+        sirenActive = false;
+    }
+}
+
+
+function stopSiren() {
+    if (sirenTestTimer) {
+        clearTimeout(sirenTestTimer);
+        sirenTestTimer = null;
+    }
+
+    if (sirenInterval) {
+        clearInterval(sirenInterval);
+        sirenInterval = null;
+    }
+
+    if (sirenOscillator) {
+        try {
+            sirenOscillator.stop();
+            sirenOscillator.disconnect();
+        } catch (error) {
+            console.warn("Siren oscillator cleanup:", error);
+        }
+
+        sirenOscillator = null;
+    }
+
+    if (sirenGain) {
+        try {
+            sirenGain.disconnect();
+        } catch (error) {
+            console.warn("Siren gain cleanup:", error);
+        }
+
+        sirenGain = null;
+    }
+
+    sirenActive = false;
+
+    const status = document.getElementById("siren-status");
+
+    if (status) {
+        status.textContent = sirenEnabled
+            ? "Siren Enabled - Waiting for next HIGH Alert"
+            : "Siren is OFF";
+
+        status.classList.remove("siren-active");
+    }
+}
+
+
+function testSiren() {
+    if (!sirenEnabled) {
+        alert("Please click Enable Siren first.");
+        return;
+    }
+
+    if (sirenActive) {
+        alert("Siren is already active.");
+        return;
+    }
+
+    startSiren();
+
+    if (sirenActive) {
+        sirenTestTimer = setTimeout(() => {
+            stopSiren();
+        }, 3000);
+    }
+}
+
+
+/* ==========================================
+   ALERT DETECTION
+========================================== */
+
+let seenAlertIds = new Set();
+let firstAlertLoad = true;
+let toastTimer = null;
+
+
+function isHighCrowdAlert(alert) {
+    const values = [
+        alert.severity,
+        alert.crowd_level,
+        alert.status,
+        alert.level,
+        alert.alert_type,
+        alert.message
+    ];
+
+    return values.some(value => {
+        return String(value || "").toUpperCase().includes("HIGH");
+    });
+}
+
+
+function showAlertToast(alert) {
+    const toast = document.getElementById("alert-toast");
+    const heading = toast.querySelector("h3");
+
+    const highAlert = isHighCrowdAlert(alert);
+
+    heading.textContent = highAlert
+        ? "⚠ HIGH CROWD ALERT"
+        : "⚠ CROWD MONITORING ALERT";
+
+    document.getElementById("toast-message").textContent =
+        alert.message || "Crowd monitoring event detected in " + alert.zone;
+
+    document.getElementById("toast-time").textContent =
+        (alert.zone || "Monitoring Zone") +
+        " · " +
+        formatTime(alert.timestamp);
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 6000);
+}
+
+
+function sendBrowserNotification(alert) {
+    if (!("Notification" in window)) return;
+
+    if (Notification.permission !== "granted") return;
+
+    const highAlert = isHighCrowdAlert(alert);
+
+    const notification = new Notification(
+        highAlert ? "HIGH CROWD ALERT" : "Crowd Monitoring Alert",
+        {
+            body: alert.message || "New monitoring event detected",
+            tag: "crowd-alert-" + alert.id
+        }
+    );
+
+    notification.onclick = function () {
+        window.focus();
+        showPage("alerts");
+        notification.close();
+    };
+}
+
+
+function processNewAlerts(alerts) {
+    if (!Array.isArray(alerts)) return;
+
+    /* Ignore old alerts during initial dashboard load */
+
+    if (firstAlertLoad) {
+        alerts.forEach(alert => {
+            if (alert.id !== undefined && alert.id !== null) {
+                seenAlertIds.add(String(alert.id));
+            }
+        });
+
+        firstAlertLoad = false;
+        return;
+    }
+
+    alerts.forEach(alert => {
+        if (alert.id === undefined || alert.id === null) return;
+
+        const alertId = String(alert.id);
+
+        if (seenAlertIds.has(alertId)) return;
+
+        seenAlertIds.add(alertId);
+
+        showAlertToast(alert);
+        sendBrowserNotification(alert);
+
+        /* Siren only for HIGH crowd alerts */
+
+        if (isHighCrowdAlert(alert)) {
+            startSiren();
+        }
+    });
+
+    if (seenAlertIds.size > 500) {
+        seenAlertIds = new Set(
+            Array.from(seenAlertIds).slice(-250)
+        );
+    }
+}
+
+
+/* ==========================================
+   DASHBOARD DATA REFRESH
+========================================== */
+
+let dashboardRequestRunning = false;
+
+async function updateDashboard() {
+    if (dashboardRequestRunning) return;
+
+    dashboardRequestRunning = true;
+
+    try {
+        const response = await fetch(
+            "{% url 'crowd_data' %}",
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Dashboard data request failed");
+        }
+
+        const data = await response.json();
+
+        const records = data.crowd_data || [];
+
+        if (records.length > 0) {
+            const latest = records[0];
+
+            document.getElementById("total-crowd").textContent =
+                latest.people_count;
+
+            document.getElementById("analytics-crowd").textContent =
+                latest.people_count;
+
+            document.getElementById("crowd-status").textContent =
+                latest.crowd_level;
+
+            document.getElementById("live-crowd-count").textContent =
+                latest.people_count + " People";
+
+            document.getElementById("live-crowd-status").textContent =
+                latest.crowd_level;
+
+            updateGauge("dashboard", latest.crowd_level);
+            updateGauge("analytics", latest.crowd_level);
+        }
+
+        if (data.total_alerts !== undefined) {
+            document.getElementById("total-alerts").textContent =
+                data.total_alerts;
+
+            document.getElementById("analytics-alerts").textContent =
+                data.total_alerts;
+
+            const navCount = document.getElementById("alert-nav-count");
+
+            if (navCount) {
+                navCount.textContent = data.total_alerts;
+            }
+        }
+
+        if (data.latest_zone_data) {
+            renderZones("dashboard-zones", data.latest_zone_data);
+            renderZones("analytics-zones", data.latest_zone_data);
+        }
+
+        if (data.crowd_data) {
+            renderRecords(data.crowd_data);
+        }
+
+        if (data.alerts) {
+            processNewAlerts(data.alerts);
+            renderAlerts(data.alerts);
+        }
+
+        if (data.movements) {
+            renderMovements(data.movements);
+        }
+
+    } catch (error) {
+        console.error("Dashboard refresh error:", error);
+
+    } finally {
+        dashboardRequestRunning = false;
+    }
+}
+
+
+/* ==========================================
+   DJANGO CSRF SUPPORT
+========================================== */
+
+function getCookie(name) {
+    const cookies = document.cookie ? document.cookie.split(";") : [];
+
+    for (let cookie of cookies) {
+        cookie = cookie.trim();
+
+        if (cookie.startsWith(name + "=")) {
+            return decodeURIComponent(cookie.substring(name.length + 1));
+        }
+    }
+
+    return null;
+}
+
+
+/* ==========================================
+   RECORDED CCTV VIDEO UPLOAD
+========================================== */
+
+async function uploadRecordedVideo() {
+    const fileInput = document.getElementById("recorded-video-file");
+    const uploadButton = document.getElementById("recorded-upload-button");
+    const status = document.getElementById("recorded-video-status");
+    const progressFill = document.getElementById("recorded-progress-fill");
+    const videoWrap = document.getElementById("recorded-video-wrap");
+    const videoPlayer = document.getElementById("recorded-video-player");
+
+    if (!fileInput.files.length) {
+        status.textContent = "Please choose a CCTV video first.";
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    const allowed = [".mp4", ".avi", ".mov", ".mkv"];
+
+    const extension = file.name
+        .substring(file.name.lastIndexOf("."))
+        .toLowerCase();
+
+    if (!allowed.includes(extension)) {
+        status.textContent =
+            "Unsupported format. Please choose MP4, AVI, MOV or MKV.";
+        return;
+    }
+
+    if (file.size > 500 * 1024 * 1024) {
+        status.textContent =
+            "Video is too large. Maximum allowed size is 500 MB.";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("video", file);
+
+    uploadButton.disabled = true;
+
+    progressFill.style.width = "0%";
+    videoWrap.style.display = "none";
+
+    videoPlayer.removeAttribute("src");
+
+    status.textContent = "Uploading video...";
+
+    try {
+        const csrfToken = getCookie("csrftoken");
+
+        const headers = {};
+
+        if (csrfToken) {
+            headers["X-CSRFToken"] = csrfToken;
+        }
+
+        const response = await fetch(
+            "{% url 'upload_recorded_video' %}",
+            {
+                method: "POST",
+                headers: headers,
+                body: formData,
+                credentials: "same-origin"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error || "Video upload failed."
+            );
+        }
+
+        if (!result.job_id) {
+            throw new Error("Server did not return a video processing job ID.");
+        }
+
+        status.textContent =
+            "Upload complete. Initialising YOLO and OSNet models...";
+
+        pollRecordedVideo(result.job_id);
+
+    } catch (error) {
+        console.error("Video upload error:", error);
+
+        status.textContent = error.message;
+
+        uploadButton.disabled = false;
+    }
+}
+
+
+/* ==========================================
+   RECORDED VIDEO STATUS POLLING
+========================================== */
+
+async function pollRecordedVideo(jobId, retryCount = 0) {
+    const status = document.getElementById("recorded-video-status");
+    const progressFill = document.getElementById("recorded-progress-fill");
+    const uploadButton = document.getElementById("recorded-upload-button");
+
+    try {
+        const response = await fetch(
+            "/api/recorded-video-status/" +
+            encodeURIComponent(jobId) +
+            "/",
+            {
+                cache: "no-store",
+                credentials: "same-origin"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error || "Unable to get processing status."
+            );
+        }
+
+        const progress = Math.min(
+            100,
+            Math.max(0, Number(result.progress) || 0)
+        );
+
+        progressFill.style.width = progress + "%";
+
+        status.textContent =
+            result.message || "Processing recorded video...";
+
+        if (result.status === "completed") {
+            const player =
+                document.getElementById("recorded-video-player");
+
+            const wrap =
+                document.getElementById("recorded-video-wrap");
+
+            if (!result.output_url) {
+                throw new Error("Processed video URL is missing.");
+            }
+
+            player.src = result.output_url + "?t=" + Date.now();
+
+            wrap.style.display = "block";
+
+            const summary = result.summary || {};
+
+            const counts = summary.final_zone_counts || [];
+            const levels = summary.final_zone_statuses || [];
+
+            document.getElementById("recorded-video-summary").textContent =
+                "Frames analysed: " +
+                (summary.frames_processed || 0) +
+                " · Duration: " +
+                (summary.duration_seconds || 0) +
+                " sec · Final zone counts: " +
+                counts.map((count, index) =>
+                    "Zone " + (index + 1) +
+                    ": " + count +
+                    " (" + (levels[index] || "LOW") + ")"
+                ).join(" | ");
+
+            progressFill.style.width = "100%";
+
+            status.textContent =
+                "Analysis completed. Play the annotated video below.";
+
+            uploadButton.disabled = false;
+
+            wrap.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+
+            updateDashboard();
+
+            return;
+        }
+
+        if (result.status === "failed") {
+            status.textContent =
+                "Processing failed: " +
+                (result.message || "Unknown error");
+
+            uploadButton.disabled = false;
+
+            return;
+        }
+
+        /* Continue checking while processing */
+
+        setTimeout(() => {
+            pollRecordedVideo(jobId, 0);
+        }, 1500);
+
+    } catch (error) {
+        console.error("Video polling error:", error);
+
+        /* Retry temporary network errors */
+
+        if (retryCount < 5) {
+            const delay = Math.min(1500 * (retryCount + 1), 7500);
+
+            status.textContent =
+                "Connection interrupted. Retrying status check...";
+
+            setTimeout(() => {
+                pollRecordedVideo(jobId, retryCount + 1);
+            }, delay);
+
+        } else {
+            status.textContent =
+                "Unable to contact the server after several attempts. " +
+                "The processing job may still be running. Please refresh and check again.";
+
+            uploadButton.disabled = false;
+        }
+    }
+}
+
+
+/* ==========================================
+   CAMERA REFRESH
+========================================== */
+
+function refreshCamera() {
+    const activePage = document.querySelector(".page.active-page");
+
+    if (!activePage || activePage.id !== "page-live") return;
+
+    const camera = document.getElementById("live-camera");
+
+    if (camera) {
+        camera.src = "{% url 'camera_frame' %}?t=" + Date.now();
+    }
+}
+
+
+/* ==========================================
+   INITIALIZE DASHBOARD
+========================================== */
+
+showPage("dashboard");
+
+updateDashboard();
+
+const initialStatus =
+    document.getElementById("crowd-status").textContent.trim();
+
+updateGauge("dashboard", initialStatus);
+updateGauge("analytics", initialStatus);
+
+/* Dashboard data refresh: every 5 seconds */
+
+setInterval(updateDashboard, 5000);
+
+/* Camera refresh: every 1 second */
+
+setInterval(refreshCamera, 1000);
+
+
+/* ==========================================
+   3D SPACE WARP STARFIELD
+========================================== */
+
+(() => {
+    const canvas = document.getElementById("space-warp-canvas");
+
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) return;
+
+    let width;
+    let height;
+    let centerX;
+    let centerY;
+    let focalLength;
+
+    let animationId = null;
+
+    const STAR_COUNT = 190;
+    const SPEED = 0.0045;
+
+    const stars = [];
+
+    function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        centerX = width / 2;
+        centerY = height / 2;
+
+        focalLength = Math.min(width, height) * 0.55;
+    }
+
+    function resetStar(star) {
+        star.x = Math.random() * 2 - 1;
+        star.y = Math.random() * 2 - 1;
+        star.z = 1;
+        star.previousZ = 1;
+    }
+
+    function createStar() {
+        return {
+            x: Math.random() * 2 - 1,
+            y: Math.random() * 2 - 1,
+            z: Math.random(),
+            previousZ: 1
+        };
+    }
+
+    function drawStar(star) {
+        const x = centerX + (star.x / star.z) * focalLength;
+        const y = centerY + (star.y / star.z) * focalLength;
+
+        const oldX =
+            centerX + (star.x / star.previousZ) * focalLength;
+
+        const oldY =
+            centerY + (star.y / star.previousZ) * focalLength;
+
+        if (
+            x < -40 || x > width + 40 ||
+            y < -40 || y > height + 40
+        ) {
+            resetStar(star);
+            return;
+        }
+
+        const brightness = Math.max(0.12, 1 - star.z);
+        const size = Math.max(0.5, brightness * 1.5);
+
+        ctx.beginPath();
+
+        ctx.moveTo(oldX, oldY);
+        ctx.lineTo(x, y);
+
+        ctx.strokeStyle =
+            `rgba(116, 184, 255, ${brightness * 0.65})`;
+
+        ctx.lineWidth = Math.max(0.5, brightness * 1.7);
+
+        ctx.stroke();
+
+        ctx.beginPath();
+
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+
+        ctx.fillStyle =
+            `rgba(210, 235, 255, ${brightness * 0.9})`;
+
+        ctx.fill();
+
+        if (star.z < 0.035) {
+            resetStar(star);
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        stars.forEach(star => {
+            star.previousZ = star.z;
+            star.z -= SPEED;
+
+            drawStar(star);
+        });
+
+        animationId = requestAnimationFrame(animate);
+    }
+
+    function start() {
+        if (!animationId) {
+            animationId = requestAnimationFrame(animate);
+        }
+    }
+
+    function stop() {
+        if (animationId) {
+            cancelAnimationFrame(animationId);
+            animationId = null;
+        }
+    }
+
+    for (let i = 0; i < STAR_COUNT; i++) {
+        stars.push(createStar());
+    }
+
+    resize();
+    start();
+
+    window.addEventListener("resize", resize);
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            stop();
+        } else {
+            start();
+        }
+    });
+})();
+
+
+</script>
+</body>
+</html>

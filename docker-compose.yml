@@ -1,0 +1,10 @@
+﻿services:
+  crowd-monitor:
+    build: .
+    container_name: intelligent-crowd-monitor
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./web_app/db.sqlite3:/app/web_app/db.sqlite3
+      - ./data:/app/data
+    restart: unless-stopped

@@ -1,0 +1,2141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligent Crowd Monitoring System</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg:#090b14;
+    --panel:rgba(25,28,48,.72);
+    --border:rgba(255,255,255,.10);
+    --purple:#a477ff;
+    --pink:#ed65bb;
+    --teal:#26d9c2;
+    --red:#ff526d;
+    --text:#f3f4fc;
+    --muted:#969bb4;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:Inter,sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+.background{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    overflow:hidden;
+    background:
+    radial-gradient(ellipse at 15% 15%,rgba(125,75,220,.22),transparent 35%),
+    radial-gradient(ellipse at 85% 35%,rgba(30,190,190,.13),transparent 35%),
+    radial-gradient(ellipse at 60% 90%,rgba(230,70,160,.13),transparent 35%),
+    #090b14;
+}
+
+.background:before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+    background-size:45px 45px;
+}
+
+.orb{
+    position:absolute;
+    width:300px;
+    height:300px;
+    border-radius:50%;
+    filter:blur(100px);
+    opacity:.2;
+    animation:float 13s ease-in-out infinite alternate;
+}
+
+.orb.one{background:#874cff;top:8%;left:15%}
+.orb.two{background:#e64ba8;right:8%;bottom:10%;animation-delay:-5s}
+.orb.three{background:#19cdbd;top:55%;left:45%;animation-delay:-8s}
+
+@keyframes float{
+    from{transform:translate(0,0)}
+    to{transform:translate(55px,-40px)}
+}
+
+.glass{
+    background:var(--panel);
+    border:1px solid var(--border);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+    box-shadow:0 12px 40px rgba(0,0,0,.2);
+}
+
+.app{
+    display:flex;
+    min-height:100vh;
+    padding:18px;
+    gap:20px;
+}
+
+.sidebar{
+    width:245px;
+    flex-shrink:0;
+    height:calc(100vh - 36px);
+    min-height:570px;
+    border-radius:24px;
+    padding:25px 17px;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:18px;
+    overflow-y:auto;
+}
+
+.brand{
+    text-align:center;
+    padding:10px 5px 28px;
+    border-bottom:1px solid var(--border);
+}
+
+.brand-icon{
+    width:65px;
+    height:65px;
+    margin:0 auto 14px;
+    display:grid;
+    place-items:center;
+    font-size:31px;
+    color:var(--pink);
+    border-radius:20px;
+    background:linear-gradient(135deg,rgba(164,119,255,.22),rgba(237,101,187,.13));
+    border:1px solid rgba(164,119,255,.3);
+}
+
+.brand h2{font-size:16px;line-height:1.5}
+.brand p{color:var(--muted);font-size:10px;margin-top:8px}
+
+.nav-label{
+    font-size:10px;
+    letter-spacing:2px;
+    color:#727891;
+    margin:28px 10px 13px;
+}
+
+.nav-item{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    text-decoration:none;
+    color:#aeb3c9;
+    padding:14px 13px;
+    border-radius:13px;
+    margin-bottom:7px;
+    font-size:13px;
+    transition:.25s;
+    border:1px solid transparent;
+    cursor:pointer;
+    background:transparent;
+    width:100%;
+    font-family:inherit;
+    text-align:left;
+}
+
+.nav-icon{width:22px;font-size:18px;text-align:center}
+
+.nav-item:hover{
+    background:rgba(164,119,255,.12);
+    color:white;
+}
+
+.nav-item.active{
+    color:white;
+    background:linear-gradient(100deg,rgba(164,119,255,.25),rgba(237,101,187,.13));
+    border-color:rgba(164,119,255,.32);
+}
+
+.nav-item.active .nav-icon{color:var(--pink)}
+
+.nav-count{
+    margin-left:auto;
+    background:var(--red);
+    color:white;
+    padding:3px 7px;
+    border-radius:20px;
+    font-size:10px;
+}
+
+.system-card{
+    margin-top:auto;
+    padding:18px;
+    border-radius:17px;
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--border);
+}
+
+.system-icon{font-size:25px;color:var(--teal);margin-bottom:10px}
+.system-card h4{font-size:13px;margin-bottom:8px}
+.system-card p{color:var(--teal);font-size:12px}
+
+.main{flex:1;min-width:0;padding:10px 5px 25px}
+
+.topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:27px;
+    flex-wrap:wrap;
+}
+
+.heading h1{font-size:25px;font-weight:700;letter-spacing:-.7px}
+.heading p{color:var(--muted);font-size:13px;margin-top:8px}
+.top-right{display:flex;align-items:center;gap:20px}
+
+.live-status{
+    color:var(--teal);
+    background:rgba(38,217,194,.09);
+    border:1px solid rgba(38,217,194,.2);
+    padding:10px 15px;
+    border-radius:30px;
+    font-size:12px;
+}
+
+.live-dot{
+    display:inline-block;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--teal);
+    margin-right:7px;
+    box-shadow:0 0 10px var(--teal);
+    animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{50%{opacity:.35}}
+
+.clock{color:#c4c8d8;font-size:12px;line-height:1.6}
+
+.page{display:none;animation:pageEnter .35s ease}
+.page.active-page{display:block}
+
+@keyframes pageEnter{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+.page-heading{margin-bottom:22px}
+.page-heading h2{font-size:22px}
+.page-heading p{color:var(--muted);font-size:12px;margin-top:7px}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+    margin-bottom:20px;
+}
+
+.stat-card{
+    padding:20px;
+    border-radius:19px;
+    min-height:120px;
+    position:relative;
+    overflow:hidden;
+    transition:.25s;
+}
+
+.stat-card:hover{transform:translateY(-4px)}
+
+.stat-icon{
+    width:43px;
+    height:43px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    font-size:21px;
+    background:var(--icon-bg);
+    color:var(--accent);
+}
+
+.stat-value{font-size:29px;font-weight:700;margin-top:13px}
+.stat-label{color:#a9aec2;font-size:12px;margin-top:5px}
+
+.purple{--accent:#ae85ff;--icon-bg:rgba(164,119,255,.15)}
+.pink{--accent:#ff648e;--icon-bg:rgba(255,82,109,.14)}
+.teal{--accent:#28ddc5;--icon-bg:rgba(38,217,194,.13)}
+.blue{--accent:#75a5ff;--icon-bg:rgba(117,165,255,.14)}
+
+.panel{
+    border-radius:20px;
+    padding:18px;
+    min-width:0;
+    margin-bottom:17px;
+}
+
+.panel-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:17px;
+    flex-wrap:wrap;
+}
+
+.panel-title{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:14px;
+    font-weight:600;
+}
+
+.panel-title .symbol{color:var(--purple);font-size:18px}
+
+.small-tag{
+    font-size:10px;
+    color:var(--teal);
+    background:rgba(38,217,194,.10);
+    border:1px solid rgba(38,217,194,.2);
+    border-radius:20px;
+    padding:5px 9px;
+}
+
+.camera-wrap{
+    position:relative;
+    border-radius:14px;
+    overflow:hidden;
+    background:#080b13;
+    border:1px solid rgba(255,255,255,.10);
+}
+
+.camera-wrap img,
+.camera-wrap video{
+    width:100%;
+    max-height:520px;
+    min-height:260px;
+    display:block;
+    object-fit:contain;
+    background:#080b13;
+}
+
+.recorded-upload{
+    margin-top:18px;
+}
+.recorded-upload input[type=file]{
+    width:100%;
+    padding:13px;
+    border:1px dashed rgba(164,119,255,.45);
+    border-radius:12px;
+    background:rgba(255,255,255,.035);
+    color:var(--muted);
+    margin:12px 0;
+}
+.recorded-action{
+    border:0;
+    border-radius:10px;
+    padding:11px 17px;
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+    background:linear-gradient(135deg,#8b5cf6,#d946a6);
+}
+.recorded-action:disabled{opacity:.5;cursor:not-allowed}
+.recorded-progress{
+    width:100%;
+    height:8px;
+    margin-top:12px;
+    border-radius:20px;
+    background:rgba(255,255,255,.09);
+    overflow:hidden;
+}
+.recorded-progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--purple),var(--teal));
+    transition:width .25s ease;
+}
+.recorded-status{
+    color:var(--muted);
+    font-size:12px;
+    margin-top:10px;
+    line-height:1.6;
+}
+.recorded-video-wrap{margin-top:18px;display:none}
+.recorded-video-wrap video{width:100%;border-radius:12px;background:#05070d}
+
+.camera-label{
+    position:absolute;
+    top:12px;
+    left:12px;
+    padding:7px 11px;
+    background:rgba(5,8,15,.78);
+    border-radius:8px;
+    font-size:10px;
+}
+
+.camera-label span{color:var(--red);margin-right:5px}
+
+.camera-info{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-top:15px;
+}
+
+.info-box{
+    padding:16px;
+    border-radius:13px;
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--border);
+}
+
+.info-box h4{font-size:11px;color:var(--muted);font-weight:500}
+.info-box p{font-size:17px;font-weight:600;margin-top:8px}
+
+.section-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:17px;
+}
+
+.zone-item{
+    padding:14px;
+    border-radius:13px;
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.055);
+    margin-bottom:11px;
+}
+
+.zone-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:7px;
+    margin-bottom:11px;
+}
+
+.zone-name{font-size:12px;font-weight:600}
+.zone-count{color:#c6cadd;font-size:11px;margin-top:7px}
+
+.zone-status{
+    font-size:10px;
+    padding:5px 9px;
+    border-radius:20px;
+    white-space:nowrap;
+}
+
+.status-low{color:var(--teal);background:rgba(38,217,194,.12)}
+.status-medium{color:#ffcb69;background:rgba(255,190,80,.12)}
+.status-high{color:#ff7086;background:rgba(255,82,109,.14)}
+
+.progress{
+    height:6px;
+    background:rgba(255,255,255,.08);
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    height:100%;
+    border-radius:10px;
+    background:linear-gradient(90deg,var(--purple),var(--pink));
+    transition:width .5s;
+}
+
+.gauge{
+    width:180px;
+    height:100px;
+    margin:24px auto 10px;
+    position:relative;
+    overflow:hidden;
+}
+
+.gauge-track,.gauge-value{
+    position:absolute;
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    border:15px solid rgba(255,255,255,.07);
+    border-bottom-color:transparent;
+    border-left-color:transparent;
+    transform:rotate(-45deg);
+}
+
+.gauge-value{
+    border-color:var(--teal);
+    border-bottom-color:transparent;
+    border-left-color:transparent;
+    transition:transform .6s;
+}
+
+.gauge-center{
+    position:absolute;
+    top:52px;
+    width:100%;
+    text-align:center;
+    font-size:27px;
+    font-weight:700;
+}
+
+.gauge-caption{
+    text-align:center;
+    color:var(--teal);
+    font-size:12px;
+    font-weight:600;
+    margin-top:10px;
+}
+
+.gauge-note{
+    margin-top:25px;
+    background:rgba(164,119,255,.09);
+    padding:12px;
+    border-radius:10px;
+    color:#cbb8ff;
+    text-align:center;
+    font-size:11px;
+}
+
+.alert-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:13px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.alert-icon{font-size:16px;color:var(--red)}
+.alert-message{font-size:11px;line-height:1.5;color:#e1e3ef}
+.alert-time{color:var(--muted);font-size:10px;margin-top:4px}
+
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+
+th{
+    color:#9299b2;
+    font-size:10px;
+    font-weight:500;
+    text-align:left;
+    padding:13px 10px;
+    background:rgba(255,255,255,.035);
+}
+
+td{
+    padding:13px 10px;
+    font-size:11px;
+    color:#d9dbea;
+    border-bottom:1px solid rgba(255,255,255,.055);
+}
+
+.table-wrap{overflow-x:auto}
+.empty{color:var(--muted);text-align:center;padding:20px 5px;font-size:11px}
+
+.settings-row{
+    padding:18px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    background:rgba(255,255,255,.025);
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    font-size:13px;
+}
+
+.settings-row span:last-child{color:var(--teal)}
+
+.footer{
+    color:#6e748b;
+    text-align:center;
+    font-size:10px;
+    margin-top:25px;
+}
+
+/* TOAST */
+
+#alert-toast{
+    position:fixed;
+    top:25px;
+    right:25px;
+    z-index:99999;
+    width:min(360px,calc(100vw - 35px));
+    padding:18px;
+    border-radius:16px;
+    background:rgba(35,17,30,.97);
+    border:1px solid rgba(255,82,109,.65);
+    box-shadow:0 10px 40px rgba(255,40,80,.22);
+    display:none;
+    animation:toastEnter .3s ease;
+}
+
+#alert-toast.show{display:block}
+#alert-toast h3{color:#ff647e;font-size:14px;margin-bottom:8px}
+#alert-toast p{color:#f3f4fc;font-size:12px;line-height:1.6}
+#alert-toast .toast-time{color:#a9aec2;font-size:10px;margin-top:8px}
+
+@keyframes toastEnter{
+    from{opacity:0;transform:translateX(25px)}
+    to{opacity:1;transform:translateX(0)}
+}
+
+.notification-button{
+    padding:9px 13px;
+    border-radius:9px;
+    border:1px solid rgba(164,119,255,.35);
+    background:rgba(164,119,255,.13);
+    color:#d8c5ff;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:11px;
+}
+
+.notification-button:hover{background:rgba(164,119,255,.25)}
+
+/* SECURITY SIREN */
+
+.siren-panel{
+    padding:20px;
+    margin-bottom:17px;
+    border-radius:18px;
+    border:1px solid rgba(255,82,109,.3);
+    background:rgba(255,82,109,.055);
+}
+
+.siren-panel h3{
+    font-size:15px;
+    color:#ff7086;
+    margin-bottom:8px;
+}
+
+.siren-panel p{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:15px;
+    line-height:1.6;
+}
+
+.siren-buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.siren-button{
+    padding:11px 16px;
+    border-radius:9px;
+    border:1px solid rgba(255,255,255,.15);
+    cursor:pointer;
+    font-family:inherit;
+    font-size:11px;
+    font-weight:600;
+    color:white;
+}
+
+.siren-enable{
+    background:rgba(38,217,194,.15);
+    border-color:rgba(38,217,194,.4);
+    color:#26d9c2;
+}
+
+.siren-stop{
+    background:rgba(255,82,109,.15);
+    border-color:rgba(255,82,109,.4);
+    color:#ff7086;
+}
+
+.siren-test{
+    background:rgba(164,119,255,.15);
+    border-color:rgba(164,119,255,.4);
+    color:#cbb8ff;
+}
+
+.siren-active{
+    color:#ff526d !important;
+    font-weight:700;
+    animation:sirenPulse 1s infinite;
+}
+
+@keyframes sirenPulse{
+    50%{opacity:.4}
+}
+
+@media(max-width:1200px){
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:850px){
+    .app{padding:10px;gap:12px}
+    .sidebar{width:68px;padding:15px 8px}
+    .brand h2,.brand p,.nav-label,.nav-text,
+    .nav-count,.system-card h4,.system-card p{display:none}
+    .brand{padding:5px 0 20px}
+    .brand-icon{width:45px;height:45px;font-size:23px}
+    .nav-item{justify-content:center;padding:13px 5px}
+    .nav-item .nav-icon{width:auto}
+    .system-card{text-align:center;padding:12px 5px}
+    .section-grid{grid-template-columns:1fr}
+}
+
+@media(max-width:600px){
+    .main{padding:8px 0}
+    .heading h1{font-size:20px}
+    .heading p{font-size:11px}
+    .clock{display:none}
+    .live-status{font-size:10px;padding:8px 10px}
+    .stats-grid{gap:9px}
+    .stat-card{padding:13px;min-height:105px}
+    .stat-value{font-size:23px}
+    .stat-icon{width:35px;height:35px}
+    .camera-wrap img{height:230px}
+    .camera-info{grid-template-columns:1fr}
+    .panel{padding:14px}
+    #alert-toast{top:12px;right:12px}
+}
+</style>
+</head>
+
+<body>
+
+
+<div class="background">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+</div>
+
+<div id="alert-toast" role="alert" aria-live="assertive">
+    <h3>⚠ HIGH CROWD ALERT</h3>
+    <p id="toast-message">High crowd density detected.</p>
+    <div class="toast-time" id="toast-time"></div>
+</div>
+
+<div class="app">
+
+<aside class="sidebar glass">
+
+    <div class="brand">
+        <div class="brand-icon">◉</div>
+        <h2>Intelligent Crowd<br>Monitoring</h2>
+        <p>MONITOR · ANALYZE · ENSURE SAFETY</p>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <button class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">⌂</span>
+        <span class="nav-text">Dashboard</span>
+    </button>
+
+    <button class="nav-item" data-page="live">
+        <span class="nav-icon">◉</span>
+        <span class="nav-text">Live Monitoring</span>
+    </button>
+
+    <button class="nav-item" data-page="analytics">
+        <span class="nav-icon">▥</span>
+        <span class="nav-text">Analytics</span>
+    </button>
+
+    <button class="nav-item" data-page="alerts">
+        <span class="nav-icon">♧</span>
+        <span class="nav-text">Alerts</span>
+        <span class="nav-count" id="alert-nav-count">{{ total_alerts }}</span>
+    </button>
+
+    <button class="nav-item" data-page="records">
+        <span class="nav-icon">▤</span>
+        <span class="nav-text">Records</span>
+    </button>
+
+    <button class="nav-item" data-page="movement">
+        <span class="nav-icon">⇄</span>
+        <span class="nav-text">Movement History</span>
+    </button>
+
+    <div class="nav-label">SYSTEM</div>
+
+    <button class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-text">Settings</span>
+    </button>
+
+    <div class="system-card">
+        <div class="system-icon">⬡</div>
+        <h4>System Status</h4>
+        <p>● Operational</p>
+    </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div class="heading">
+        <h1 id="welcome-title">Welcome Back! 👋</h1>
+        <p id="welcome-subtitle">Real-Time Crowd Monitoring Dashboard</p>
+    </div>
+
+    <div class="top-right">
+        <div class="live-status">
+            <span class="live-dot"></span> Live Monitoring
+        </div>
+        <div class="clock">
+            <div id="current-time">--:--:--</div>
+            <div id="current-date">Loading...</div>
+        </div>
+    </div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="page active-page" id="page-dashboard">
+
+    <div class="stats-grid">
+
+        <div class="stat-card glass purple">
+            <div class="stat-icon">♟</div>
+            <div class="stat-value" id="total-crowd">
+                {% if records %}{{ records.0.people_count }}{% else %}0{% endif %}
+            </div>
+            <div class="stat-label">Latest Crowd Count</div>
+        </div>
+
+        <div class="stat-card glass pink">
+            <div class="stat-icon">⚠</div>
+            <div class="stat-value" id="total-alerts">{{ total_alerts }}</div>
+            <div class="stat-label">Total Alerts</div>
+        </div>
+
+        <div class="stat-card glass teal">
+            <div class="stat-icon">▥</div>
+            <div class="stat-value">3</div>
+            <div class="stat-label">Monitored Zones</div>
+        </div>
+
+        <div class="stat-card glass blue">
+            <div class="stat-icon">◉</div>
+            <div class="stat-value" id="crowd-status">
+                {% if records %}{{ records.0.crowd_level }}{% else %}LOW{% endif %}
+            </div>
+            <div class="stat-label">Current Crowd Status</div>
+        </div>
+
+    </div>
+
+    <div class="section-grid">
+
+        <div class="panel glass">
+            <div class="panel-header">
+                <div class="panel-title">▥ Zone Monitoring</div>
+                <span class="small-tag">LIVE DATA</span>
+            </div>
+
+            <div id="dashboard-zones">
+                {% for zone in latest_zone_data %}
+                <div class="zone-item">
+                    <div class="zone-top">
+                        <div>
+                            <div class="zone-name">{{ zone.zone }}</div>
+                            <div class="zone-count">{{ zone.count }} People</div>
+                        </div>
+                        <span class="zone-status
+                        {% if zone.status == 'HIGH' %}status-high
+                        {% elif zone.status == 'MEDIUM' %}status-medium
+                        {% else %}status-low{% endif %}">
+                            {{ zone.status }}
+                        </span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill" style="width:{% if zone.count >= 10 %}100{% else %}{{ zone.count|default:0 }}0{% endif %}%"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="empty">Waiting for zone data...</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel glass">
+            <div class="panel-header">
+                <div class="panel-title">⌁ Congestion Level</div>
+            </div>
+            <div class="gauge">
+                <div class="gauge-track"></div>
+                <div class="gauge-value" id="dashboard-gauge"></div>
+                <div class="gauge-center" id="dashboard-gauge-number">--</div>
+            </div>
+            <div class="gauge-caption" id="dashboard-gauge-status">Waiting for data</div>
+            <div class="gauge-note" id="dashboard-gauge-note">Monitoring crowd density across zones</div>
+        </div>
+
+    </div>
+
+    <div class="panel glass">
+        <div class="panel-header">
+            <div class="panel-title">◉ Monitoring Overview</div>
+            <span class="small-tag">SYSTEM ACTIVE</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.8">
+            Your crowd monitoring system tracks people, monitors zone-wise density,
+            identifies congestion levels and records movement between monitored zones.
+            Open Live Monitoring to view the camera feed.
+        </p>
+    </div>
+
+</section>
+
+<!-- LIVE MONITORING -->
+
+<section class="page" id="page-live">
+
+    <div class="page-heading">
+        <h2>Live Monitoring</h2>
+        <p>Real-time camera surveillance and person detection</p>
+    </div>
+
+    <div class="panel glass">
+
+        <div class="panel-header">
+            <div class="panel-title">
+                <span class="symbol">◉</span> Live Camera Feed
+            </div>
+            <span class="small-tag">
+                <span class="live-dot"></span> LIVE
+            </span>
+        </div>
+
+        <div class="camera-wrap">
+            <img id="live-camera"
+                 src="{% url 'camera_frame' %}"
+                 alt="Live Camera Feed">
+            <div class="camera-label">
+                <span>●</span> LIVE SURVEILLANCE
+            </div>
+        </div>
+
+        <div class="camera-info">
+            <div class="info-box">
+                <h4>Monitoring Status</h4>
+                <p style="color:var(--teal)">● Active</p>
+            </div>
+
+            <div class="info-box">
+                <h4>Current Crowd</h4>
+                <p id="live-crowd-count">0 People</p>
+            </div>
+
+            <div class="info-box">
+                <h4>Congestion Level</h4>
+                <p id="live-crowd-status" style="color:var(--teal)">LOW</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECORDED CCTV VIDEO ANALYSIS -->
+    <div class="panel glass recorded-upload">
+        <div class="panel-header">
+            <div class="panel-title">
+                <span class="symbol">▣</span> Recorded CCTV Video Analysis
+            </div>
+            <span class="small-tag">UPLOAD & ANALYSE</span>
+        </div>
+
+        <p style="font-size:12px;color:var(--muted);line-height:1.8">
+            Upload an MP4, AVI, MOV or MKV CCTV recording. The system will detect and track people,
+            draw the three monitoring zones, calculate congestion levels and save crowd alerts.
+            The annotated video will appear here when processing is complete.
+        </p>
+
+        <input type="file" id="recorded-video-file"
+               accept=".mp4,.avi,.mov,.mkv,video/*">
+
+        <button class="recorded-action" id="recorded-upload-button"
+                onclick="uploadRecordedVideo()">
+            Upload & Analyse Video
+        </button>
+
+        <div class="recorded-progress">
+            <div class="recorded-progress-fill" id="recorded-progress-fill"></div>
+        </div>
+        <p class="recorded-status" id="recorded-video-status">
+            No recorded video selected. Maximum upload size: 500 MB.
+        </p>
+
+        <div class="recorded-video-wrap" id="recorded-video-wrap">
+            <div class="panel-header" style="margin-top:18px">
+                <div class="panel-title">Processed CCTV Playback</div>
+                <span class="small-tag">ANNOTATED VIDEO</span>
+            </div>
+            <video id="recorded-video-player" controls playsinline preload="metadata">
+                Your browser does not support HTML video playback.
+            </video>
+            <p class="recorded-status" id="recorded-video-summary"></p>
+        </div>
+    </div>
+
+</section>
+
+<!-- ANALYTICS -->
+
+<section class="page" id="page-analytics">
+
+    <div class="page-heading">
+        <h2>Analytics & Monitoring</h2>
+        <p>Zone-wise crowd statistics and congestion analysis</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card glass purple">
+            <div class="stat-icon">♟</div>
+            <div class="stat-value" id="analytics-crowd">0</div>
+            <div class="stat-label">Latest Crowd Count</div>
+        </div>
+
+        <div class="stat-card glass pink">
+            <div class="stat-icon">⚠</div>
+            <div class="stat-value" id="analytics-alerts">{{ total_alerts }}</div>
+            <div class="stat-label">Total Alerts</div>
+        </div>
+
+    </div>
+
+    <div class="section-grid">
+
+        <div class="panel glass">
+            <div class="panel-header">
+                <div class="panel-title">▥ Zone-wise Statistics</div>
+            </div>
+
+            <div id="analytics-zones">
+                {% for zone in latest_zone_data %}
+                <div class="zone-item">
+                    <div class="zone-top">
+                        <div>
+                            <div class="zone-name">{{ zone.zone }}</div>
+                            <div class="zone-count">{{ zone.count }} People</div>
+                        </div>
+                        <span class="zone-status
+                        {% if zone.status == 'HIGH' %}status-high
+                        {% elif zone.status == 'MEDIUM' %}status-medium
+                        {% else %}status-low{% endif %}">
+                            {{ zone.status }}
+                        </span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill" style="width:{% if zone.count >= 10 %}100{% else %}{{ zone.count|default:0 }}0{% endif %}%"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="empty">Waiting for zone data...</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel glass">
+            <div class="panel-header">
+                <div class="panel-title">⌁ Congestion Analysis</div>
+            </div>
+            <div class="gauge">
+                <div class="gauge-track"></div>
+                <div class="gauge-value" id="analytics-gauge"></div>
+                <div class="gauge-center" id="analytics-gauge-number">--</div>
+            </div>
+            <div class="gauge-caption" id="analytics-gauge-status">Waiting for data</div>
+            <div class="gauge-note" id="analytics-gauge-note">Monitoring crowd density across zones</div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ALERTS -->
+
+<section class="page" id="page-alerts">
+
+    <div class="page-heading">
+        <h2>Alerts & Notifications</h2>
+        <p>Review crowd congestion alerts and monitoring events</p>
+    </div>
+
+    <!-- SECURITY SIREN PANEL -->
+
+    <div class="siren-panel glass">
+
+        <h3>🚨 Security Siren Control</h3>
+
+        <p id="siren-status">
+            Siren is OFF. Enable it to receive automatic audio alerts.
+        </p>
+
+        <div class="siren-buttons">
+
+            <button class="siren-button siren-enable"
+                    onclick="enableSiren()">
+                🔊 Enable Siren
+            </button>
+
+            <button class="siren-button siren-test"
+                    onclick="testSiren()">
+                ▶ Test Siren
+            </button>
+
+            <button class="siren-button siren-stop"
+                    onclick="stopSiren()">
+                ■ Stop Siren
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="panel glass">
+
+        <div class="panel-header">
+            <div class="panel-title">♧ Alert History</div>
+
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="notification-button"
+                        onclick="enableBrowserNotifications()">
+                    🔔 Enable Notifications
+                </button>
+                <span class="small-tag">LATEST ALERTS</span>
+            </div>
+        </div>
+
+        <div id="alerts-container">
+            {% for alert in alerts %}
+            <div class="alert-item">
+                <div class="alert-icon">⚠</div>
+                <div>
+                    <div class="alert-message">{{ alert.message }}</div>
+                    <div class="alert-time">
+                        {{ alert.zone }} · {{ alert.timestamp|date:"h:i A" }}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="empty">No alerts available</p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</section>
+
+<!-- RECORDS -->
+
+<section class="page" id="page-records">
+
+    <div class="page-heading">
+        <h2>Crowd Records</h2>
+        <p>Historical crowd count and congestion records</p>
+    </div>
+
+    <div class="panel glass">
+
+        <div class="panel-header">
+            <div class="panel-title">▤ Crowd Record History</div>
+            <span class="small-tag">DATABASE RECORDS</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Zone</th>
+                        <th>People Count</th>
+                        <th>Crowd Status</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+
+                <tbody id="records-body">
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.zone }}</td>
+                        <td>{{ record.people_count }}</td>
+                        <td>{{ record.crowd_level }}</td>
+                        <td>{{ record.timestamp|date:"h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty">No records available</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MOVEMENT HISTORY -->
+
+<section class="page" id="page-movement">
+
+    <div class="page-heading">
+        <h2>Person Movement History</h2>
+        <p>Track person movement between monitored zones</p>
+    </div>
+
+    <div class="panel glass">
+
+        <div class="panel-header">
+            <div class="panel-title">⇄ Movement Tracking</div>
+            <span class="small-tag">TRACKING HISTORY</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Person ID</th>
+                        <th>From Zone</th>
+                        <th>To Zone</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+
+                <tbody id="movement-body">
+                    {% for movement in movements %}
+                    <tr>
+                        <td>ID {{ movement.person_id }}</td>
+                        <td>{{ movement.from_zone }}</td>
+                        <td>{{ movement.to_zone }}</td>
+                        <td>{{ movement.timestamp|date:"h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty">No movement data available</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section class="page" id="page-settings">
+
+    <div class="page-heading">
+        <h2>System Settings</h2>
+        <p>Intelligent Crowd Monitoring System information</p>
+    </div>
+
+    <div class="panel glass">
+
+        <div class="panel-header">
+            <div class="panel-title">⚙ System Information</div>
+            <span class="small-tag">OPERATIONAL</span>
+        </div>
+
+        <div class="settings-row">
+            <span>System Name</span>
+            <span>Intelligent Crowd Monitoring</span>
+        </div>
+
+        <div class="settings-row">
+            <span>Monitoring Status</span>
+            <span>Operational</span>
+        </div>
+
+        <div class="settings-row">
+            <span>Camera Integration</span>
+            <span>Enabled</span>
+        </div>
+
+        <div class="settings-row">
+            <span>Person Detection</span>
+            <span>YOLOv8</span>
+        </div>
+
+        <div class="settings-row">
+            <span>Object Tracking</span>
+            <span>ByteTrack</span>
+        </div>
+
+        <div class="settings-row">
+            <span>Dashboard Refresh</span>
+            <span>5 Seconds</span>
+        </div>
+
+        <div class="settings-row">
+            <span>Monitored Zones</span>
+            <span>3 Zones</span>
+        </div>
+
+        <div class="settings-row">
+            <span>Database</span>
+            <span>Django Database</span>
+        </div>
+
+        <div class="settings-row">
+            <span>Security Siren</span>
+            <span>Browser Audio</span>
+        </div>
+
+    </div>
+
+</section>
+
+<div class="footer">
+    INTELLIGENT CROWD MONITORING SYSTEM · REAL-TIME SURVEILLANCE
+</div>
+
+</main>
+</div>
+
+<script>
+
+/* PAGE NAVIGATION */
+
+const pageNames = {
+
+    dashboard:{
+        title:"Welcome Back! 👋",
+        subtitle:"Real-Time Crowd Monitoring Dashboard"
+    },
+
+    live:{
+        title:"Live Monitoring",
+        subtitle:"Real-time camera surveillance and person detection"
+    },
+
+    analytics:{
+        title:"Analytics & Monitoring",
+        subtitle:"Zone-wise crowd statistics and congestion analysis"
+    },
+
+    alerts:{
+        title:"Alerts & Notifications",
+        subtitle:"Monitor congestion alerts and events"
+    },
+
+    records:{
+        title:"Crowd Records",
+        subtitle:"Historical crowd monitoring data"
+    },
+
+    movement:{
+        title:"Movement History",
+        subtitle:"Person movement between monitored zones"
+    },
+
+    settings:{
+        title:"System Settings",
+        subtitle:"System information and configuration"
+    }
+
+};
+
+function showPage(pageName){
+
+    document.querySelectorAll(".page").forEach(page=>{
+        page.classList.remove("active-page");
+    });
+
+    const selectedPage=document.getElementById("page-"+pageName);
+
+    if(selectedPage){
+        selectedPage.classList.add("active-page");
+    }
+
+    document.querySelectorAll(".nav-item[data-page]").forEach(item=>{
+        item.classList.toggle("active",item.dataset.page===pageName);
+    });
+
+    document.getElementById("welcome-title").textContent=
+        pageNames[pageName].title;
+
+    document.getElementById("welcome-subtitle").textContent=
+        pageNames[pageName].subtitle;
+
+    window.scrollTo({top:0,behavior:"smooth"});
+
+    refreshCamera();
+}
+
+document.querySelectorAll(".nav-item[data-page]").forEach(item=>{
+    item.addEventListener("click",function(){
+        showPage(this.dataset.page);
+    });
+});
+
+/* CLOCK */
+
+function updateClock(){
+
+    const now=new Date();
+
+    document.getElementById("current-time").textContent=
+        now.toLocaleTimeString();
+
+    document.getElementById("current-date").textContent=
+        now.toLocaleDateString("en-IN",{
+            day:"numeric",
+            month:"short",
+            year:"numeric"
+        });
+
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+/* SAFE TEXT */
+
+function escapeHTML(value){
+
+    return String(value??"").replace(/[&<>"']/g,char=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+
+}
+
+function formatTime(value){
+
+    if(!value)return "--";
+
+    const date=new Date(value);
+
+    if(isNaN(date.getTime()))return value;
+
+    return date.toLocaleTimeString([],{
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+
+}
+
+function statusClass(status){
+
+    const value=String(status||"").toUpperCase();
+
+    if(value.includes("HIGH"))return "status-high";
+    if(value.includes("MEDIUM"))return "status-medium";
+
+    return "status-low";
+
+}
+
+/* GAUGE */
+
+function updateGauge(prefix,status){
+
+    const normalized=String(status||"LOW").toUpperCase();
+
+    let percentage=20;
+    let color="#26d9c2";
+    let note="Crowd density is within a low range";
+
+    if(normalized.includes("HIGH")){
+        percentage=85;
+        color="#ff526d";
+        note="High crowd density detected";
+    }
+    else if(normalized.includes("MEDIUM")){
+        percentage=55;
+        color="#ffc15b";
+        note="Moderate crowd density detected";
+    }
+
+    const number=document.getElementById(prefix+"-gauge-number");
+    const statusText=document.getElementById(prefix+"-gauge-status");
+    const noteText=document.getElementById(prefix+"-gauge-note");
+    const gauge=document.getElementById(prefix+"-gauge");
+
+    if(!number||!statusText||!noteText||!gauge)return;
+
+    number.textContent=percentage+"%";
+    number.style.color=color;
+
+    statusText.textContent=normalized+" DENSITY";
+    statusText.style.color=color;
+
+    noteText.textContent=note;
+
+    const angle=-45+(percentage/100)*270;
+
+    gauge.style.transform=`rotate(${angle}deg)`;
+    gauge.style.borderTopColor=color;
+    gauge.style.borderRightColor=color;
+
+}
+
+/* ZONE DATA */
+
+function renderZones(containerId,zones){
+
+    if(!Array.isArray(zones))return;
+
+    const container=document.getElementById(containerId);
+
+    if(!container)return;
+
+    if(!zones.length){
+        container.innerHTML='<p class="empty">Waiting for zone data...</p>';
+        return;
+    }
+
+    container.innerHTML=zones.map(zone=>{
+
+        const count=Number(zone.count||0);
+        const status=String(zone.status||"LOW").toUpperCase();
+        const width=Math.min(count*10,100);
+
+        return `
+            <div class="zone-item">
+                <div class="zone-top">
+                    <div>
+                        <div class="zone-name">${escapeHTML(zone.zone)}</div>
+                        <div class="zone-count">${count} People</div>
+                    </div>
+                    <span class="zone-status ${statusClass(status)}">
+                        ${escapeHTML(status)}
+                    </span>
+                </div>
+                <div class="progress">
+                    <div class="progress-fill" style="width:${width}%"></div>
+                </div>
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+/* RECORDS */
+
+function renderRecords(records){
+
+    if(!Array.isArray(records))return;
+
+    const body=document.getElementById("records-body");
+
+    if(!body)return;
+
+    if(!records.length){
+        body.innerHTML='<tr><td colspan="4" class="empty">No records available</td></tr>';
+        return;
+    }
+
+    body.innerHTML=records.slice(0,30).map(record=>`
+        <tr>
+            <td>${escapeHTML(record.zone)}</td>
+            <td>${escapeHTML(record.people_count)}</td>
+            <td>${escapeHTML(record.crowd_level)}</td>
+            <td>${escapeHTML(formatTime(record.timestamp))}</td>
+        </tr>
+    `).join("");
+
+}
+
+/* ALERT HISTORY */
+
+function renderAlerts(alerts){
+
+    if(!Array.isArray(alerts))return;
+
+    const container=document.getElementById("alerts-container");
+
+    if(!container)return;
+
+    if(!alerts.length){
+        container.innerHTML='<p class="empty">No alerts available</p>';
+        return;
+    }
+
+    container.innerHTML=alerts.slice(0,30).map(alert=>`
+        <div class="alert-item">
+            <div class="alert-icon">⚠</div>
+            <div>
+                <div class="alert-message">${escapeHTML(alert.message)}</div>
+                <div class="alert-time">
+                    ${escapeHTML(alert.zone)} · ${escapeHTML(formatTime(alert.timestamp))}
+                </div>
+            </div>
+        </div>
+    `).join("");
+
+}
+
+/* MOVEMENT HISTORY */
+
+function renderMovements(movements){
+
+    if(!Array.isArray(movements))return;
+
+    const body=document.getElementById("movement-body");
+
+    if(!body)return;
+
+    if(!movements.length){
+        body.innerHTML='<tr><td colspan="4" class="empty">No movement data available</td></tr>';
+        return;
+    }
+
+    body.innerHTML=movements.slice(0,50).map(movement=>`
+        <tr>
+            <td>ID ${escapeHTML(movement.person_id)}</td>
+            <td>${escapeHTML(movement.from_zone)}</td>
+            <td>${escapeHTML(movement.to_zone)}</td>
+            <td>${escapeHTML(formatTime(movement.timestamp))}</td>
+        </tr>
+    `).join("");
+
+}
+
+/* BROWSER NOTIFICATIONS */
+
+function enableBrowserNotifications(){
+
+    if(!("Notification" in window)){
+        alert("Your browser does not support notifications.");
+        return;
+    }
+
+    Notification.requestPermission().then(permission=>{
+
+        if(permission==="granted"){
+            alert("Browser notifications enabled successfully!");
+        }
+        else{
+            alert("Notification permission was not granted.");
+        }
+
+    });
+
+}
+
+/* AUTOMATIC SECURITY SIREN */
+
+let sirenContext=null;
+let sirenOscillator=null;
+let sirenGain=null;
+let sirenInterval=null;
+let sirenTestTimer=null;
+
+let sirenEnabled=false;
+let sirenActive=false;
+
+async function enableSiren(){
+
+    try{
+
+        const AudioContextClass=
+            window.AudioContext||window.webkitAudioContext;
+
+        if(!AudioContextClass){
+            alert("Audio is not supported by this browser.");
+            return;
+        }
+
+        if(!sirenContext){
+            sirenContext=new AudioContextClass();
+        }
+
+        if(sirenContext.state==="suspended"){
+            await sirenContext.resume();
+        }
+
+        sirenEnabled=true;
+
+        document.getElementById("siren-status").textContent=
+            "Siren Enabled - Waiting for HIGH Crowd Alert";
+
+        document.getElementById("siren-status").classList.remove(
+            "siren-active"
+        );
+
+        alert("Security Siren Enabled Successfully!");
+
+    }
+    catch(error){
+
+        console.error("Siren enable error:",error);
+        alert("Unable to enable siren. Check browser audio settings.");
+
+    }
+
+}
+
+function startSiren(){
+
+    if(!sirenEnabled||sirenActive)return;
+
+    if(!sirenContext||sirenContext.state!=="running")return;
+
+    try{
+
+        sirenActive=true;
+
+        sirenOscillator=sirenContext.createOscillator();
+        sirenGain=sirenContext.createGain();
+
+        sirenOscillator.type="sawtooth";
+        sirenOscillator.frequency.value=750;
+
+        sirenGain.gain.value=0.15;
+
+        sirenOscillator.connect(sirenGain);
+        sirenGain.connect(sirenContext.destination);
+
+        sirenOscillator.start();
+
+        let highTone=false;
+
+        sirenInterval=setInterval(()=>{
+
+            if(!sirenOscillator||!sirenContext)return;
+
+            highTone=!highTone;
+
+            sirenOscillator.frequency.setValueAtTime(
+                highTone?1000:650,
+                sirenContext.currentTime
+            );
+
+        },500);
+
+        document.getElementById("siren-status").textContent=
+            "🚨 HIGH CROWD ALERT - SIREN ACTIVE";
+
+        document.getElementById("siren-status").classList.add(
+            "siren-active"
+        );
+
+    }
+    catch(error){
+
+        console.error("Siren start error:",error);
+        sirenActive=false;
+
+    }
+
+}
+
+function stopSiren(){
+
+    if(sirenTestTimer){
+        clearTimeout(sirenTestTimer);
+        sirenTestTimer=null;
+    }
+
+    if(sirenInterval){
+        clearInterval(sirenInterval);
+        sirenInterval=null;
+    }
+
+    if(sirenOscillator){
+
+        try{
+            sirenOscillator.stop();
+            sirenOscillator.disconnect();
+        }
+        catch(error){}
+
+        sirenOscillator=null;
+
+    }
+
+    if(sirenGain){
+        sirenGain.disconnect();
+        sirenGain=null;
+    }
+
+    sirenActive=false;
+
+    const status=document.getElementById("siren-status");
+
+    status.textContent=sirenEnabled
+        ?"Siren Enabled - Waiting for next HIGH Alert"
+        :"Siren is OFF";
+
+    status.classList.remove("siren-active");
+
+}
+
+function testSiren(){
+
+    if(!sirenEnabled){
+        alert("Please click Enable Siren first.");
+        return;
+    }
+
+    if(sirenActive){
+        alert("Siren is already active.");
+        return;
+    }
+
+    startSiren();
+
+    if(sirenActive){
+
+        sirenTestTimer=setTimeout(()=>{
+            stopSiren();
+        },3000);
+
+    }
+
+}
+
+/* ALERT TOAST */
+
+let seenAlertIds=new Set();
+let firstAlertLoad=true;
+let toastTimer=null;
+
+function showAlertToast(alert){
+
+    const toast=document.getElementById("alert-toast");
+
+    document.getElementById("toast-message").textContent=
+        alert.message||"High crowd density detected in "+alert.zone;
+
+    document.getElementById("toast-time").textContent=
+        alert.zone+" · "+formatTime(alert.timestamp);
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer=setTimeout(()=>{
+        toast.classList.remove("show");
+    },6000);
+
+}
+
+function sendBrowserNotification(alert){
+
+    if(!("Notification" in window))return;
+
+    if(Notification.permission==="granted"){
+
+        const notification=new Notification(
+            "HIGH CROWD ALERT",
+            {
+                body:alert.message||"High crowd density detected",
+                tag:"crowd-alert-"+alert.id
+            }
+        );
+
+        notification.onclick=function(){
+            window.focus();
+            showPage("alerts");
+            notification.close();
+        };
+
+    }
+
+}
+
+function processNewAlerts(alerts){
+
+    if(!Array.isArray(alerts))return;
+
+    // Ignore historical alerts during the first dashboard load.
+
+    if(firstAlertLoad){
+
+        alerts.forEach(alert=>{
+            if(alert.id!==undefined&&alert.id!==null){
+                seenAlertIds.add(String(alert.id));
+            }
+        });
+
+        firstAlertLoad=false;
+        return;
+
+    }
+
+    alerts.forEach(alert=>{
+
+        if(alert.id===undefined||alert.id===null)return;
+
+        const alertId=String(alert.id);
+
+        if(seenAlertIds.has(alertId))return;
+
+        seenAlertIds.add(alertId);
+
+        showAlertToast(alert);
+        sendBrowserNotification(alert);
+
+        // Automatic security siren
+        startSiren();
+
+    });
+
+    if(seenAlertIds.size>500){
+
+        const recentIds=Array.from(seenAlertIds).slice(-250);
+        seenAlertIds=new Set(recentIds);
+
+    }
+
+}
+
+/* DASHBOARD DATA REFRESH */
+
+async function updateDashboard(){
+
+    try{
+
+        const response=await fetch("{% url 'crowd_data' %}",{
+            cache:"no-store"
+        });
+
+        if(!response.ok){
+            throw new Error("Dashboard data request failed");
+        }
+
+        const data=await response.json();
+
+        const records=data.crowd_data||[];
+
+        if(records.length>0){
+
+            const latest=records[0];
+
+            document.getElementById("total-crowd").textContent=
+                latest.people_count;
+
+            document.getElementById("analytics-crowd").textContent=
+                latest.people_count;
+
+            document.getElementById("crowd-status").textContent=
+                latest.crowd_level;
+
+            document.getElementById("live-crowd-count").textContent=
+                latest.people_count+" People";
+
+            document.getElementById("live-crowd-status").textContent=
+                latest.crowd_level;
+
+            updateGauge("dashboard",latest.crowd_level);
+            updateGauge("analytics",latest.crowd_level);
+
+        }
+
+        if(data.total_alerts!==undefined){
+
+            document.getElementById("total-alerts").textContent=
+                data.total_alerts;
+
+            document.getElementById("analytics-alerts").textContent=
+                data.total_alerts;
+
+            const navCount=document.getElementById("alert-nav-count");
+
+            if(navCount){
+                navCount.textContent=data.total_alerts;
+            }
+
+        }
+
+        if(data.latest_zone_data){
+
+            renderZones("dashboard-zones",data.latest_zone_data);
+            renderZones("analytics-zones",data.latest_zone_data);
+
+        }
+
+        if(data.crowd_data){
+            renderRecords(data.crowd_data);
+        }
+
+        if(data.alerts){
+
+            processNewAlerts(data.alerts);
+            renderAlerts(data.alerts);
+
+        }
+
+        if(data.movements){
+            renderMovements(data.movements);
+        }
+
+    }
+    catch(error){
+
+        console.error("Dashboard refresh error:",error);
+
+    }
+
+}
+
+
+
+/* RECORDED CCTV VIDEO UPLOAD AND PROCESSING */
+
+async function uploadRecordedVideo(){
+
+    const fileInput=document.getElementById("recorded-video-file");
+    const uploadButton=document.getElementById("recorded-upload-button");
+    const status=document.getElementById("recorded-video-status");
+    const progressFill=document.getElementById("recorded-progress-fill");
+    const videoWrap=document.getElementById("recorded-video-wrap");
+    const videoPlayer=document.getElementById("recorded-video-player");
+
+    if(!fileInput.files.length){
+        status.textContent="Please choose a CCTV video first.";
+        return;
+    }
+
+    const file=fileInput.files[0];
+    const allowed=[".mp4",".avi",".mov",".mkv"];
+    const extension=file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+
+    if(!allowed.includes(extension)){
+        status.textContent="Unsupported format. Please choose MP4, AVI, MOV or MKV.";
+        return;
+    }
+
+    if(file.size>500*1024*1024){
+        status.textContent="Video is too large. Maximum allowed size is 500 MB.";
+        return;
+    }
+
+    const formData=new FormData();
+    formData.append("video",file);
+
+    uploadButton.disabled=true;
+    progressFill.style.width="0%";
+    videoWrap.style.display="none";
+    videoPlayer.removeAttribute("src");
+    status.textContent="Uploading video...";
+
+    try{
+        const response=await fetch("{% url 'upload_recorded_video' %}",{
+            method:"POST",
+            body:formData
+        });
+
+        const result=await response.json();
+
+        if(!response.ok){
+            throw new Error(result.error||"Video upload failed.");
+        }
+
+        status.textContent="Upload complete. Initialising YOLO and OSNet models...";
+        pollRecordedVideo(result.job_id);
+
+    }catch(error){
+        status.textContent=error.message;
+        uploadButton.disabled=false;
+    }
+}
+
+async function pollRecordedVideo(jobId){
+
+    const status=document.getElementById("recorded-video-status");
+    const progressFill=document.getElementById("recorded-progress-fill");
+    const uploadButton=document.getElementById("recorded-upload-button");
+
+    try{
+        const response=await fetch(
+            "/api/recorded-video-status/"+encodeURIComponent(jobId)+"/",
+            {cache:"no-store"}
+        );
+        const result=await response.json();
+
+        if(!response.ok){
+            throw new Error(result.error||"Unable to get processing status.");
+        }
+
+        progressFill.style.width=(result.progress||0)+"%";
+        status.textContent=result.message||"Processing recorded video...";
+
+        if(result.status==="completed"){
+            const player=document.getElementById("recorded-video-player");
+            const wrap=document.getElementById("recorded-video-wrap");
+            player.src=result.output_url+"?t="+Date.now();
+            wrap.style.display="block";
+
+            const summary=result.summary||{};
+            const counts=summary.final_zone_counts||[];
+            const levels=summary.final_zone_statuses||[];
+            document.getElementById("recorded-video-summary").textContent=
+                "Frames analysed: "+(summary.frames_processed||0)+
+                " · Duration: "+(summary.duration_seconds||0)+" sec"+
+                " · Final zone counts: "+counts.map((count,index)=>
+                    "Zone "+(index+1)+": "+count+" ("+(levels[index]||"LOW")+")"
+                ).join(" | ");
+
+            status.textContent="Analysis completed. Play the annotated video below.";
+            uploadButton.disabled=false;
+            wrap.scrollIntoView({behavior:"smooth",block:"nearest"});
+            updateDashboard();
+            return;
+        }
+
+        if(result.status==="failed"){
+            status.textContent="Processing failed: "+(result.message||"Unknown error");
+            uploadButton.disabled=false;
+            return;
+        }
+
+        setTimeout(()=>pollRecordedVideo(jobId),1500);
+
+    }catch(error){
+        status.textContent=error.message;
+        uploadButton.disabled=false;
+    }
+}
+
+
+/* CAMERA REFRESH */
+
+function refreshCamera(){
+
+    const activePage=document.querySelector(".page.active-page");
+
+    if(!activePage)return;
+
+    if(activePage.id!=="page-live")return;
+
+    const camera=document.getElementById("live-camera");
+
+    if(camera){
+        camera.src="{% url 'camera_frame' %}?t="+Date.now();
+    }
+
+}
+
+/* INITIALIZE */
+
+showPage("dashboard");
+
+updateDashboard();
+
+updateGauge(
+    "dashboard",
+    document.getElementById("crowd-status").textContent.trim()
+);
+
+updateGauge(
+    "analytics",
+    document.getElementById("crowd-status").textContent.trim()
+);
+
+setInterval(updateDashboard,5000);
+
+setInterval(refreshCamera,500);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+﻿venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+data/
+docs/
+tests/
+zip file.zip
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.log
